@@ -128,3 +128,17 @@
 .add-task-submit:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){.add-task-form{margin:0 -17px;padding:0 12px 0 17px}}
 @media(max-width:360px){.add-task-form{margin:0 -13px;padding:0 10px 0 13px}}
+
+/* Phase 6: keyboard focus, touch targets, and narrow-screen overflow protection */
+html,body{overflow-x:hidden}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.title-row{gap:16px}
+.title-row h1{word-break:break-word}
+.task-check-btn{width:32px;height:32px;margin-left:-7px}
+@media(max-width:600px){
+  .nav-list-btn{max-width:100%}
+  .list-action-btn{height:34px;padding:0 12px}
+  .item-icon-btn{width:34px;height:34px}
+  .add-task-submit{width:36px;height:36px}
+  .auth-field input,.list-name-input,.rename-input,.item-edit-input{font-size:16px}
+}

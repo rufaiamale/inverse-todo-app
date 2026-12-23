@@ -84,6 +84,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
     setIsRenaming(false)
     setConfirmingDelete(false)
     setActionError(null)
+    setStatusMessage(null)
   }
 
   const openCreateForm = () => {
@@ -223,6 +224,13 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
               maxLength={MAX_LIST_NAME_LENGTH + 10}
               value={newListName}
               onChange={(event) => setNewListName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setShowCreateForm(false)
+                  setNewListName('')
+                  setActionError(null)
+                }
+              }}
               disabled={creating}
               aria-label="New list name"
             />
@@ -375,6 +383,12 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                       value={renameValue}
                       maxLength={MAX_LIST_NAME_LENGTH + 10}
                       onChange={(event) => setRenameValue(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          setIsRenaming(false)
+                          setActionError(null)
+                        }
+                      }}
                       disabled={renaming}
                       aria-label="List name"
                       autoFocus

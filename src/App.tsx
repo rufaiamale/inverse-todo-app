@@ -112,7 +112,15 @@ function App() {
   return (
     <main className="page-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Daymark home">
+        <a
+          className="brand"
+          href="/"
+          aria-label="Daymark home"
+          onClick={(event) => {
+            event.preventDefault()
+            navigate('/')
+          }}
+        >
           <span className="brand-mark">
             <ListTodo size={19} strokeWidth={2.2} />
           </span>

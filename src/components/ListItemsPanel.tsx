@@ -255,6 +255,11 @@ export function ListItemsPanel({
                       value={editValue}
                       maxLength={MAX_ITEM_TEXT_LENGTH + 10}
                       onChange={(event) => setEditValue(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          setEditingItemId(null)
+                        }
+                      }}
                       disabled={isBusy}
                       aria-label="Edit item text"
                       autoFocus
