@@ -10,6 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import { ListItemsPanel } from './ListItemsPanel'
 import {
   MAX_LIST_NAME_LENGTH,
   createUserList,
@@ -69,6 +70,12 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
   useEffect(() => {
     void loadLists()
   }, [loadLists])
+
+  const handleOpenCountChange = useCallback((listId: string, openCount: number) => {
+    setLists((prev) =>
+      prev.map((list) => (list.id === listId ? { ...list, open_count: openCount } : list)),
+    )
+  }, [])
 
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
 
@@ -464,23 +471,12 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
               </div>
             )}
 
-            <div className="task-card">
-              <div className="section-heading">
-                <div>
-                  <h2>Items</h2>
-                  <span className="task-caption">
-                    Item creation and completion will be enabled in Phase 5
-                  </span>
-                </div>
-                <span className="task-total">{selectedList.open_count} OPEN</span>
-              </div>
-              <div className="items-phase-placeholder">
-                <p>
-                  <strong>{selectedList.name}</strong> is saved to your account. Phase 5 will add
-                  creating, editing, completing, and deleting items inside this list.
-                </p>
-              </div>
-            </div>
+            <ListItemsPanel
+              list={selectedList}
+              onOpenCountChange={handleOpenCountChange}
+              onError={setActionError}
+              onSuccess={setStatusMessage}
+            />
           </>
         )}
       </section>

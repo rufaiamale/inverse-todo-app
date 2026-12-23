@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/authpage.tsx","./src/components/listsworkspace.tsx","./src/hooks/useauth.tsx","./src/lib/auth.ts","./src/lib/lists.ts","./src/lib/supabase.ts"],"version":"5.7.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/authpage.tsx","./src/components/listitemspanel.tsx","./src/components/listsworkspace.tsx","./src/hooks/useauth.tsx","./src/lib/auth.ts","./src/lib/items.ts","./src/lib/lists.ts","./src/lib/supabase.ts"],"version":"5.7.3"}

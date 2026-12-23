@@ -101,3 +101,30 @@
   .empty-create-form{flex-direction:column}
   .delete-confirm-card{flex-direction:column;align-items:flex-start}
 }
+
+.task-list{list-style:none;margin:0;padding:5px 0 2px}
+.task-row.is-busy{opacity:.6}
+.task-check-btn{padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;flex:none}
+.task-check-btn:disabled{cursor:not-allowed}
+.task-check-btn:hover:not(:disabled) .task-check{border-color:var(--green)}
+.task-text{flex:1;min-width:0;word-break:break-word;line-height:1.45}
+.is-done .task-text{color:#a6aaa2;text-decoration:line-through;text-decoration-color:#c6c9c2}
+.item-row-actions{display:flex;align-items:center;gap:4px;margin-left:auto;flex-shrink:0}
+.item-icon-btn{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#8a8e86;cursor:pointer;transition:background-color .15s,color .15s}
+.item-icon-btn:hover:not(:disabled){background:#f1f3ee;color:var(--ink)}
+.item-icon-btn.is-save:hover:not(:disabled){background:#e9eee7;color:var(--green)}
+.item-icon-btn.is-danger:hover:not(:disabled){background:#fdf4f3;color:#8f3a32}
+.item-icon-btn:disabled{opacity:.5;cursor:not-allowed}
+.item-edit-form{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.item-edit-input{flex:1;min-width:0;height:32px;padding:0 10px;border:1px solid var(--green);border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:13px;outline:none}
+.item-edit-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.items-state{padding:24px 0 26px;color:#848880;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.items-error-text{margin:0;color:#8f3a32}
+.add-task-form{height:54px;display:flex;align-items:center;gap:10px;margin:0 -27px;padding:0 20px 0 27px;border-top:1px solid #f0f0ec}
+.add-task-input{flex:1;min-width:0;height:36px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;outline:none}
+.add-task-input::placeholder{color:#a2a59e}
+.add-task-submit{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:#eef2ec;color:var(--green);cursor:pointer;flex:none;transition:background-color .15s,color .15s}
+.add-task-submit:hover:not(:disabled){background:var(--green);color:#fff}
+.add-task-submit:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.add-task-form{margin:0 -17px;padding:0 12px 0 17px}}
+@media(max-width:360px){.add-task-form{margin:0 -13px;padding:0 10px 0 13px}}
