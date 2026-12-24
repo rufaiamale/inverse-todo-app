@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ChevronDown, KeyRound, ListTodo, LogOut, Moon, Sun } from 'lucide-react'
 import { AuthPage } from './components/AuthPage'
 import { ListsWorkspace } from './components/ListsWorkspace'
 import { ResetPasswordPage } from './components/ResetPasswordPage'
 import { useAuth } from './hooks/useAuth'
 import { useTheme } from './hooks/useTheme'
-import type { AuthMode } from './lib/auth'
+import { MAX_PROFILE_NAME_LENGTH, validateProfileName, type AuthMode } from './lib/auth'
 
 function normalizePath(pathname: string): string {
   if (pathname === '/reset-password') return '/reset-password'
@@ -17,13 +17,25 @@ function normalizePath(pathname: string): string {
 }
 
 function App() {
-  const { session, user, loading, isConfigured, signOut, isPasswordRecovery } = useAuth()
+  const { session, user, loading, isConfigured, signOut, updateName, isPasswordRecovery } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname),
   )
   const [signingOut, setSigningOut] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
+  const [nameDraft, setNameDraft] = useState('')
+  const [savingName, setSavingName] = useState(false)
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [nameStatus, setNameStatus] = useState<string | null>(null)
+  const storedName = typeof user?.user_metadata?.display_name === 'string'
+    ? user.user_metadata.display_name.trim()
+    : ''
+  const userName = storedName || null
+
+  useEffect(() => {
+    setNameDraft(storedName)
+  }, [storedName])
 
   useEffect(() => {
     const handlePopState = () => {
@@ -115,7 +127,28 @@ function App() {
   }
 
   const userEmail = user.email ?? 'Signed in'
-  const avatarInitial = userEmail.charAt(0).toUpperCase() || 'U'
+  const avatarInitial = userName?.charAt(0).toUpperCase() || 'U'
+
+  const handleSaveName = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (savingName) return
+    const validationError = validateProfileName(nameDraft)
+    if (validationError) {
+      setNameError(validationError)
+      setNameStatus(null)
+      return
+    }
+    setSavingName(true)
+    setNameError(null)
+    setNameStatus(null)
+    const error = await updateName(nameDraft)
+    setSavingName(false)
+    if (error) {
+      setNameError(error)
+      return
+    }
+    setNameStatus('Name updated.')
+  }
 
   const handleLogout = async () => {
     if (signingOut) return
@@ -162,13 +195,37 @@ function App() {
             {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
           </button>
           <details className="account-menu">
-            <summary className="account-chip" aria-label={`Account menu for ${userEmail}`}>
+            <summary className="account-chip" aria-label={`Account menu for ${userName ?? userEmail}`}>
               <span className="avatar" aria-hidden="true">{avatarInitial}</span>
-              <span className="account-label">{userEmail}</span>
+              <span className="account-label">{userName ?? 'Add your name'}</span>
               <ChevronDown className="account-chevron" size={14} aria-hidden="true" />
             </summary>
             <div className="account-menu-panel">
               <p className="account-menu-email">{userEmail}</p>
+              <form className="profile-name-form" onSubmit={handleSaveName} noValidate>
+                <label htmlFor="profile-name">Your name</label>
+                <input
+                  id="profile-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  maxLength={MAX_PROFILE_NAME_LENGTH + 10}
+                  value={nameDraft}
+                  onChange={(event) => {
+                    setNameDraft(event.target.value)
+                    setNameError(null)
+                    setNameStatus(null)
+                  }}
+                  disabled={savingName}
+                  aria-invalid={Boolean(nameError)}
+                  aria-describedby={nameError ? 'profile-name-error' : nameStatus ? 'profile-name-status' : undefined}
+                />
+                {nameError && <span id="profile-name-error" className="profile-name-feedback is-error" role="alert">{nameError}</span>}
+                {nameStatus && <span id="profile-name-status" className="profile-name-feedback" role="status">{nameStatus}</span>}
+                <button type="submit" className="account-menu-action" disabled={savingName}>
+                  {savingName ? 'Saving…' : userName ? 'Save name' : 'Add name'}
+                </button>
+              </form>
               <button type="button" className="account-menu-action" onClick={() => navigate('/change-password')}>
                 <KeyRound size={15} aria-hidden="true" /> Change password
               </button>

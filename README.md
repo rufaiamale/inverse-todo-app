@@ -57,7 +57,7 @@ A dedicated, non-personal test account is pre-seeded with sample lists (`Work`, 
 - **Email:** `judge@daymark-demo.example`
 - **Password:** `JudgeReview2026!`
 
-You can also sign up with any new email and password directly from `/signup`.
+You can also sign up with a name, email, and password directly from `/signup`. The account menu lets users add or update their profile name later.
 
 While signed in, open the profile control in the top bar and choose **Change password**. A successful password reset or change returns to the dashboard without signing out.
 

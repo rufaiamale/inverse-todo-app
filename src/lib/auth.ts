@@ -4,6 +4,16 @@ export type AuthMode = 'login' | 'signup'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const MIN_PASSWORD_LENGTH = 6
+export const MAX_PROFILE_NAME_LENGTH = 80
+
+export function validateProfileName(name: string): string | null {
+  const trimmed = name.trim()
+  if (!trimmed) return 'Please enter your name.'
+  if (trimmed.length > MAX_PROFILE_NAME_LENGTH) {
+    return `Name must be ${MAX_PROFILE_NAME_LENGTH} characters or fewer.`
+  }
+  return null
+}
 
 export function validateAuthInput(
   email: string,

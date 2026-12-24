@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { ListTodo, Moon, Sun } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
-import { validateAuthInput, type AuthMode } from '../lib/auth'
+import {
+  MAX_PROFILE_NAME_LENGTH,
+  validateAuthInput,
+  validateProfileName,
+  type AuthMode,
+} from '../lib/auth'
 import type { Theme } from '../hooks/useTheme'
 
 interface AuthPageProps {
@@ -15,6 +20,7 @@ interface AuthPageProps {
 export function AuthPage({ mode, onSwitchMode, theme, onToggleTheme, onForgotPassword }: AuthPageProps) {
   const { signIn, signUp } = useAuth()
   const [email, setEmail] = useState('')
+  const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -34,8 +40,9 @@ export function AuthPage({ mode, onSwitchMode, theme, onToggleTheme, onForgotPas
     if (submitting) return
 
     const validationError = validateAuthInput(email, password, mode)
-    if (validationError) {
-      setErrorMessage(validationError)
+    const nameError = isSignup ? validateProfileName(name) : null
+    if (nameError || validationError) {
+      setErrorMessage(nameError ?? validationError)
       setStatusMessage(null)
       return
     }
@@ -45,7 +52,7 @@ export function AuthPage({ mode, onSwitchMode, theme, onToggleTheme, onForgotPas
     setStatusMessage(null)
 
     const result = isSignup
-      ? await signUp(email, password)
+      ? await signUp(email, password, name)
       : await signIn(email, password)
 
     setSubmitting(false)
@@ -131,6 +138,25 @@ export function AuthPage({ mode, onSwitchMode, theme, onToggleTheme, onForgotPas
         )}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          {isSignup && (
+            <div className="auth-field">
+              <label htmlFor="auth-name">Name</label>
+              <input
+                id="auth-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                placeholder="Your name"
+                maxLength={MAX_PROFILE_NAME_LENGTH + 10}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                aria-invalid={Boolean(errorMessage)}
+                aria-describedby={errorMessage ? 'auth-error' : undefined}
+                disabled={submitting}
+                required
+              />
+            </div>
+          )}
           <div className="auth-field">
             <label htmlFor="auth-email">Email</label>
             <input

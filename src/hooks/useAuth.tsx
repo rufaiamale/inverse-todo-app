@@ -14,7 +14,8 @@ interface AuthContextValue {
   loading: boolean
   isConfigured: boolean
   signIn: (email: string, password: string) => Promise<AuthResult>
-  signUp: (email: string, password: string) => Promise<AuthResult>
+  signUp: (email: string, password: string, name: string) => Promise<AuthResult>
+  updateName: (name: string) => Promise<string | null>
   signOut: () => Promise<string | null>
   sendPasswordReset: (email: string, redirectTo: string) => Promise<string | null>
   updatePassword: (password: string) => Promise<string | null>
@@ -82,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: null }
   }
 
-  const signUp = async (email: string, password: string): Promise<AuthResult> => {
+  const signUp = async (email: string, password: string, name: string): Promise<AuthResult> => {
     if (!supabase) {
       return { error: 'Supabase is not configured in this environment.' }
     }
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
+      options: { data: { display_name: name.trim() } },
     })
 
     if (error) {
@@ -108,6 +110,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       error: null,
       needsEmailConfirmation: !data.session,
     }
+  }
+
+  const updateName = async (name: string): Promise<string | null> => {
+    if (!supabase) return 'Supabase is not configured in this environment.'
+    const { data, error } = await supabase.auth.updateUser({
+      data: { display_name: name.trim() },
+    })
+    if (error) return formatAuthError(error, 'login')
+    setSession((current) => current ? { ...current, user: data.user } : current)
+    return null
   }
 
   const signOut = async (): Promise<string | null> => {
@@ -146,6 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isConfigured: isSupabaseConfigured,
         signIn,
         signUp,
+        updateName,
         signOut,
         sendPasswordReset,
         updatePassword,
