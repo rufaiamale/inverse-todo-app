@@ -55,6 +55,10 @@ function formatListError(error: unknown, fallback: string): string {
     return 'You do not have permission to perform this action.'
   }
 
+  if (lower.includes('list_shares') && (lower.includes('schema cache') || lower.includes('pgrst205'))) {
+    return 'List sharing is not set up in Supabase yet. Apply supabase/migrations/20261224020000_add_list_sharing.sql in the Supabase SQL Editor, then retry.'
+  }
+
   return message || fallback
 }
 

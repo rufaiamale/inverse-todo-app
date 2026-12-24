@@ -155,3 +155,5 @@ revoke all on function public.share_todo_list_with_email(uuid, text) from public
 revoke all on function public.remove_todo_list_share(uuid, uuid) from public, anon;
 grant execute on function public.share_todo_list_with_email(uuid, text) to authenticated;
 grant execute on function public.remove_todo_list_share(uuid, uuid) to authenticated;
+
+notify pgrst, 'reload schema';
