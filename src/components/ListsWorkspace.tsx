@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Check,
+  CalendarDays,
+  CalendarRange,
   FolderOpen,
   ListTodo,
   Menu,
@@ -12,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { ListItemsPanel } from './ListItemsPanel'
+import { DateItemsPanel } from './DateItemsPanel'
 import { createSignedProfilePhotoUrl } from '../lib/profilePhotos'
 import {
   MAX_LIST_NAME_LENGTH,
@@ -33,6 +36,7 @@ interface ListsWorkspaceProps {
 }
 
 export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
+  const [activeView, setActiveView] = useState<'today' | 'upcoming' | 'list'>('today')
   const [lists, setLists] = useState<TodoList[]>([])
   const [selectedListId, setSelectedListId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -61,6 +65,9 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
   const [mobileListsOpen, setMobileListsOpen] = useState(false)
 
   const createInputRef = useRef<HTMLInputElement>(null)
+  const mobileSidebarToggleRef = useRef<HTMLButtonElement>(null)
+  const mobileSidebarRef = useRef<HTMLElement>(null)
+  const mobileSidebarCloseRef = useRef<HTMLButtonElement>(null)
   const createTriggerRef = useRef<HTMLButtonElement>(null)
   const renameTriggerRef = useRef<HTMLButtonElement>(null)
   const deleteTriggerRef = useRef<HTMLButtonElement>(null)
@@ -95,13 +102,31 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
     if (!mobileListsOpen) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    mobileSidebarCloseRef.current?.focus()
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileListsOpen(false)
+      if (event.key === 'Escape') {
+        setMobileListsOpen(false)
+      } else if (event.key === 'Tab' && mobileSidebarRef.current) {
+        const focusables = mobileSidebarRef.current.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+        )
+        if (!focusables.length) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
+      mobileSidebarToggleRef.current?.focus()
     }
   }, [mobileListsOpen])
 
@@ -109,6 +134,12 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
     setLists((prev) =>
       prev.map((list) => (list.id === listId ? { ...list, open_count: openCount } : list)),
     )
+  }, [])
+
+  const handleOpenCountDelta = useCallback((listId: string, delta: number) => {
+    setLists((prev) => prev.map((list) => list.id === listId
+      ? { ...list, open_count: Math.max(0, list.open_count + delta) }
+      : list))
   }, [])
 
   useEffect(() => {
@@ -144,6 +175,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
   }
 
   const handleSelectList = (listId: string) => {
+    setActiveView('list')
     setSelectedListId(listId)
     setIsRenaming(false)
     setConfirmingDelete(false)
@@ -152,6 +184,16 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
     setShowSharePanel(false)
     setShares([])
     setShareAvatarUrls({})
+    setMobileListsOpen(false)
+  }
+
+  const handleSelectDateView = (view: 'today' | 'upcoming') => {
+    setActiveView(view)
+    setIsRenaming(false)
+    setConfirmingDelete(false)
+    setActionError(null)
+    setStatusMessage(null)
+    setShowSharePanel(false)
     setMobileListsOpen(false)
   }
 
@@ -328,6 +370,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
   return (
     <div className="workspace">
       <button
+        ref={mobileSidebarToggleRef}
         type="button"
         className="mobile-sidebar-toggle"
         aria-expanded={mobileListsOpen}
@@ -335,8 +378,8 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
         onClick={() => setMobileListsOpen(true)}
       >
         <Menu size={17} />
-        <span>Lists</span>
-        <span className="mobile-sidebar-current">{selectedList?.name ?? 'Your lists'}</span>
+        <span>Menu</span>
+        <span className="mobile-sidebar-current">{activeView === 'today' ? 'Today' : activeView === 'upcoming' ? 'Upcoming' : selectedList?.name ?? 'Your lists'}</span>
       </button>
       {mobileListsOpen && (
         <button
@@ -347,6 +390,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
         />
       )}
       <aside
+        ref={mobileSidebarRef}
         id="lists-sidebar"
         className={`sidebar${mobileListsOpen ? ' is-mobile-open' : ''}`}
         role={mobileListsOpen ? 'dialog' : undefined}
@@ -354,24 +398,15 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
         aria-label="Lists"
       >
         <div className="sidebar-heading">
-          <span>Your space</span>
+          <span>Navigate</span>
           <button
+            ref={mobileSidebarCloseRef}
             type="button"
             className="mobile-sidebar-close"
             aria-label="Close lists sidebar"
             onClick={() => setMobileListsOpen(false)}
           >
             <X size={18} />
-          </button>
-          <button
-            ref={createTriggerRef}
-            className="icon-button is-interactive"
-            type="button"
-            aria-label="Create a new list"
-            title="Create a new list"
-            onClick={openCreateForm}
-          >
-            <Plus size={17} />
           </button>
         </div>
 
@@ -416,6 +451,28 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
           </form>
         )}
 
+        <nav className="primary-nav" aria-label="Task views">
+          <button type="button" className={`primary-nav-btn${activeView === 'today' ? ' active' : ''}`} aria-current={activeView === 'today' ? 'page' : undefined} onClick={() => handleSelectDateView('today')}>
+            <CalendarDays size={17} /><span>Today</span>
+          </button>
+          <button type="button" className={`primary-nav-btn${activeView === 'upcoming' ? ' active' : ''}`} aria-current={activeView === 'upcoming' ? 'page' : undefined} onClick={() => handleSelectDateView('upcoming')}>
+            <CalendarRange size={17} /><span>Upcoming</span>
+          </button>
+        </nav>
+        <div className="sidebar-heading list-sidebar-heading">
+          <span>My lists</span>
+          <span className="list-total">{lists.length}</span>
+          <button
+            ref={createTriggerRef}
+            className="icon-button is-interactive"
+            type="button"
+            aria-label="Create a new list"
+            title="Create a new list"
+            onClick={openCreateForm}
+          >
+            <Plus size={17} />
+          </button>
+        </div>
         <div className="sidebar-lists" role="navigation" aria-label="Your lists">
           {loading ? (
             <p className="sidebar-empty-hint">Loading lists…</p>
@@ -423,7 +480,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
             <p className="sidebar-empty-hint">No lists yet. Create one to get started.</p>
           ) : (
             lists.map((list) => {
-              const isActive = list.id === selectedList?.id
+              const isActive = activeView === 'list' && list.id === selectedList?.id
               return (
                 <button
                   key={list.id}
@@ -495,6 +552,15 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
               <span>Try again</span>
             </button>
           </div>
+        ) : activeView !== 'list' ? (
+          <DateItemsPanel
+            view={activeView}
+            lists={lists}
+            onOpenCountDelta={handleOpenCountDelta}
+            onOpenList={handleSelectList}
+            onError={setActionError}
+            onSuccess={setStatusMessage}
+          />
         ) : !selectedList ? (
           <div className="state-card empty-lists-card">
             <span className="empty-icon" aria-hidden="true">

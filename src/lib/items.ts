@@ -27,7 +27,7 @@ export function validateItemText(text: string): string | null {
   return null
 }
 
-function getLocalTodayIso(): string {
+export function getLocalTodayIso(): string {
   const now = new Date()
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
@@ -35,21 +35,80 @@ function getLocalTodayIso(): string {
   return `${year}-${month}-${day}`
 }
 
+export function getLocalTomorrowIso(): string {
+  const tomorrow = new Date()
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  const year = tomorrow.getFullYear()
+  const month = String(tomorrow.getMonth() + 1).padStart(2, '0')
+  const day = String(tomorrow.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+export function isItemDueToday(item: Pick<TodoItem, 'due_date'>, today = getLocalTodayIso()): boolean {
+  return item.due_date === today
+}
+
+export function isItemUpcoming(item: Pick<TodoItem, 'due_date'>, today = getLocalTodayIso()): boolean {
+  return Boolean(item.due_date && item.due_date > today)
+}
+
+export function isItemInTodayView(item: Pick<TodoItem, 'is_done' | 'due_date'>, today = getLocalTodayIso()): boolean {
+  return Boolean(item.due_date && item.due_date <= today && !item.is_done)
+}
+
+export function isItemInUpcomingView(item: Pick<TodoItem, 'is_done' | 'due_date'>, today = getLocalTodayIso()): boolean {
+  return Boolean(item.due_date && item.due_date > today && !item.is_done)
+}
+
+export interface DateViewGroup {
+  key: string
+  label: string
+  items: TodoItem[]
+}
+
+export function groupItemsForDateView(
+  items: TodoItem[],
+  view: 'today' | 'upcoming',
+  includeCompleted = false,
+  today = getLocalTodayIso(),
+): DateViewGroup[] {
+  const matching = items.filter((item) => {
+    if (!item.due_date || (!includeCompleted && item.is_done)) return false
+    return view === 'today' ? item.due_date <= today : item.due_date > today
+  })
+  if (view === 'today') {
+    const overdue = matching.filter((item) => item.due_date! < today)
+    const dueToday = matching.filter((item) => item.due_date === today)
+    return [
+      ...(overdue.length ? [{ key: 'overdue', label: 'Overdue', items: overdue }] : []),
+      ...(dueToday.length ? [{ key: today, label: 'Today', items: dueToday }] : []),
+    ]
+  }
+  const grouped = new Map<string, TodoItem[]>()
+  for (const item of matching) {
+    const date = item.due_date!
+    grouped.set(date, [...(grouped.get(date) ?? []), item])
+  }
+  return [...grouped.entries()].map(([date, groupedItems]) => ({
+    key: date,
+    label: formatDueDate(date, today),
+    items: groupedItems,
+  }))
+}
+
 export function isItemOverdue(item: Pick<TodoItem, 'is_done' | 'due_date'>): boolean {
   if (item.is_done || !item.due_date) return false
   return item.due_date < getLocalTodayIso()
 }
 
-export function formatDueDate(dueDate: string): string {
-  const todayIso = getLocalTodayIso()
+export function formatDueDate(dueDate: string, todayIso = getLocalTodayIso()): string {
   if (dueDate === todayIso) return 'Today'
 
   const [y, m, d] = dueDate.split('-').map(Number)
   if (!y || !m || !d) return dueDate
 
   const date = new Date(y, m - 1, d)
-  const now = new Date()
-  const sameYear = date.getFullYear() === now.getFullYear()
+  const sameYear = date.getFullYear() === Number(todayIso.slice(0, 4))
 
   return date.toLocaleDateString(undefined, {
     month: 'short',
@@ -94,6 +153,21 @@ export async function fetchListItems(listId: string): Promise<TodoItem[]> {
     throw new Error(formatItemError(error, 'Could not load items for this list.'))
   }
 
+  return data ?? []
+}
+
+export async function fetchDatedItems(listIds: string[]): Promise<TodoItem[]> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  if (listIds.length === 0) return []
+  const { data, error } = await supabase
+    .from('todo_items')
+    .select(ITEM_COLUMNS)
+    .in('list_id', listIds)
+    .not('due_date', 'is', null)
+    .order('due_date', { ascending: true })
+    .order('position', { ascending: true })
+    .order('created_at', { ascending: true })
+  if (error) throw new Error(formatItemError(error, 'Could not load dated tasks.'))
   return data ?? []
 }
 

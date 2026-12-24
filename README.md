@@ -64,6 +64,8 @@ While signed in, open the profile control in the top bar and choose **Change pas
 
 The profile control also lets users add, replace, or remove a profile photo. Apply `supabase/migrations/20261224030000_add_private_profile_avatars.sql` after the list-sharing migration to create the private Storage bucket and its access policies. Signed photo links expire after one hour.
 
+The workspace opens to **Today**, which shows open overdue and due-today tasks from owned and shared lists. **Upcoming** groups future tasks by local date. Both views let users reveal completed tasks and add a dated task to any accessible list; each task links back to its source list. The default theme is dark, and the theme toggle keeps the selected preference on the device.
+
 ## Deployment (Vercel)
 
 1. Import this GitHub repository in **Vercel**.
