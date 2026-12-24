@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ChevronDown, KeyRound, ListTodo, LogOut, Moon, Sun } from 'lucide-react'
 import { AuthPage } from './components/AuthPage'
 import { ListsWorkspace } from './components/ListsWorkspace'
@@ -28,6 +28,7 @@ function App() {
   const [savingName, setSavingName] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
   const [nameStatus, setNameStatus] = useState<string | null>(null)
+  const accountMenuRef = useRef<HTMLDetailsElement>(null)
   const storedName = typeof user?.user_metadata?.display_name === 'string'
     ? user.user_metadata.display_name.trim()
     : ''
@@ -36,6 +37,25 @@ function App() {
   useEffect(() => {
     setNameDraft(storedName)
   }, [storedName])
+
+  useEffect(() => {
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!accountMenuRef.current?.contains(event.target as Node)) {
+        if (accountMenuRef.current) accountMenuRef.current.open = false
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && accountMenuRef.current?.open) {
+        accountMenuRef.current.open = false
+      }
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePointer)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
 
   useEffect(() => {
     const handlePopState = () => {
@@ -194,7 +214,7 @@ function App() {
           >
             {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
           </button>
-          <details className="account-menu">
+          <details ref={accountMenuRef} className="account-menu">
             <summary className="account-chip" aria-label={`Account menu for ${userName ?? userEmail}`}>
               <span className="avatar" aria-hidden="true">{avatarInitial}</span>
               <span className="account-label">{userName ?? 'Add your name'}</span>

@@ -491,10 +491,6 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
           </div>
         ) : (
           <>
-            <div className="page-eyebrow">
-              <span className="eyebrow-line" /> YOUR LIST
-            </div>
-
             <div className="title-row">
               <div className="title-block">
                 <p className="date-label">LIST DETAILS</p>
