@@ -1,4 +1,4 @@
-# Daymark (`inverse-todo-app`)
+# Inverse Tasks (`inverse-todo-app`)
 
 A clean, responsive to-do list web application built with **React**, **TypeScript**, **Vite**, and **Supabase** (Auth + Postgres with Row Level Security). Users can sign up, log in, manage multiple lists, and collaborate on lists shared with them, with access rules enforced at the database level.
 

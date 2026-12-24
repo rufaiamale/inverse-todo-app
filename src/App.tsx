@@ -242,7 +242,7 @@ function App() {
         <a
           className="brand"
           href="/"
-          aria-label="Daymark home"
+          aria-label="Inverse Tasks home"
           onClick={(event) => {
             event.preventDefault()
             navigate('/')
@@ -252,7 +252,7 @@ function App() {
             <ListTodo size={19} strokeWidth={2.2} />
           </span>
           <span>
-            daymark<span className="brand-period">.</span>
+            Inverse Tasks
           </span>
         </a>
 

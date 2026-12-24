@@ -641,7 +641,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
                 <div className="share-panel-heading">
                   <div>
                     <h2 id="share-panel-title">Share this list</h2>
-                    <p>Invite someone with an existing Daymark account.</p>
+                    <p>Invite someone with an existing Inverse Tasks account.</p>
                   </div>
                 </div>
                 <form className="share-form" onSubmit={handleShareSubmit} noValidate>

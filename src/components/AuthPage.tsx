@@ -78,7 +78,7 @@ export function AuthPage({ mode, onSwitchMode, theme, onToggleTheme, onForgotPas
             <ListTodo size={19} strokeWidth={2.2} />
           </span>
           <span>
-            daymark<span className="brand-period">.</span>
+            Inverse Tasks
           </span>
         </div>
         <button

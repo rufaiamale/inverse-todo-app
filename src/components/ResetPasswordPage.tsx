@@ -84,7 +84,7 @@ export function ResetPasswordPage({
           <span className="brand-mark">
             <ListTodo size={19} strokeWidth={2.2} />
           </span>
-          <span>daymark<span className="brand-period">.</span></span>
+          <span>Inverse Tasks</span>
         </div>
         <button
           type="button"
@@ -101,7 +101,7 @@ export function ResetPasswordPage({
         <h1 id="reset-heading" className="auth-title">{heading}</h1>
         <p className="auth-subtitle">
           {isPasswordForm
-            ? 'Choose a new password for your Daymark account.'
+            ? 'Choose a new password for your Inverse Tasks account.'
             : 'Enter your account email and we’ll send a password reset link.'}
         </p>
 
