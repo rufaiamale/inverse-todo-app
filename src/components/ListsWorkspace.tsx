@@ -3,6 +3,7 @@ import {
   Check,
   FolderOpen,
   ListTodo,
+  Menu,
   Pencil,
   Plus,
   RefreshCw,
@@ -56,6 +57,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
   const [shareEmail, setShareEmail] = useState('')
   const [shareBusy, setShareBusy] = useState(false)
   const [shareLoading, setShareLoading] = useState(false)
+  const [mobileListsOpen, setMobileListsOpen] = useState(false)
 
   const createInputRef = useRef<HTMLInputElement>(null)
   const createTriggerRef = useRef<HTMLButtonElement>(null)
@@ -88,6 +90,20 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
     }
   }, [confirmingDelete])
 
+  useEffect(() => {
+    if (!mobileListsOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileListsOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [mobileListsOpen])
+
   const handleOpenCountChange = useCallback((listId: string, openCount: number) => {
     setLists((prev) =>
       prev.map((list) => (list.id === listId ? { ...list, open_count: openCount } : list)),
@@ -109,6 +125,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
     setStatusMessage(null)
     setShowSharePanel(false)
     setShares([])
+    setMobileListsOpen(false)
   }
 
   const openSharePanel = async () => {
@@ -189,6 +206,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
       const created = await createUserList(userId, newListName)
       setLists((prev) => [...prev, created])
       setSelectedListId(created.id)
+      setMobileListsOpen(false)
       setNewListName('')
       setShowCreateForm(false)
       setIsRenaming(false)
@@ -277,9 +295,42 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
 
   return (
     <div className="workspace">
-      <aside className="sidebar" aria-label="Lists">
+      <button
+        type="button"
+        className="mobile-sidebar-toggle"
+        aria-expanded={mobileListsOpen}
+        aria-controls="lists-sidebar"
+        onClick={() => setMobileListsOpen(true)}
+      >
+        <Menu size={17} />
+        <span>Lists</span>
+        <span className="mobile-sidebar-current">{selectedList?.name ?? 'Your lists'}</span>
+      </button>
+      {mobileListsOpen && (
+        <button
+          type="button"
+          className="mobile-sidebar-backdrop"
+          aria-label="Close lists sidebar"
+          onClick={() => setMobileListsOpen(false)}
+        />
+      )}
+      <aside
+        id="lists-sidebar"
+        className={`sidebar${mobileListsOpen ? ' is-mobile-open' : ''}`}
+        role={mobileListsOpen ? 'dialog' : undefined}
+        aria-modal={mobileListsOpen ? true : undefined}
+        aria-label="Lists"
+      >
         <div className="sidebar-heading">
           <span>Your space</span>
+          <button
+            type="button"
+            className="mobile-sidebar-close"
+            aria-label="Close lists sidebar"
+            onClick={() => setMobileListsOpen(false)}
+          >
+            <X size={18} />
+          </button>
           <button
             ref={createTriggerRef}
             className="icon-button is-interactive"

@@ -275,3 +275,27 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 [data-theme="dark"] .drag-handle-btn{color:#7c827a}
 [data-theme="dark"] .drag-handle-btn:hover:not(:disabled){background:#272c27;color:#eef1ec}
 [data-theme="dark"] .task-row.is-drag-over{background:#1f2820}
+
+/* Mobile list navigation opens as a drawer instead of taking space above tasks. */
+.mobile-sidebar-toggle,.mobile-sidebar-close{display:none}
+.mobile-sidebar-backdrop{display:none}
+@media(max-width:600px){
+  .workspace{position:relative}
+  .mobile-sidebar-toggle{display:flex;align-items:center;gap:9px;width:100%;height:42px;margin:0 0 21px;padding:0 12px;border:1px solid #e2e5de;border-radius:9px;background:#fff;color:#596158;text-align:left;font-size:12px;font-weight:600;cursor:pointer}
+  .mobile-sidebar-current{min-width:0;margin-left:auto;overflow:hidden;color:#858a81;font-weight:400;text-overflow:ellipsis;white-space:nowrap}
+  .sidebar{position:fixed;z-index:81;top:0;bottom:0;left:0;width:min(84vw,320px);height:100dvh;min-height:0;padding:22px 18px 18px;border:0;border-right:1px solid #e2e5de;background:#f7f7f4;box-shadow:12px 0 35px rgba(25,30,25,.12);transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility .22s;overflow-y:auto}
+  .sidebar.is-mobile-open{transform:translateX(0);visibility:visible}
+  .sidebar-heading{height:42px;padding:0;color:#858a81;font-size:10px}
+  .sidebar-heading>span{font-size:10px}
+  .mobile-sidebar-close{display:grid;place-items:center;width:34px;height:34px;margin-left:auto;margin-right:6px;border:0;border-radius:7px;background:transparent;color:#70766e;cursor:pointer}
+  .mobile-sidebar-backdrop{display:block;position:fixed;z-index:80;inset:0;border:0;background:rgba(22,26,22,.4);cursor:pointer}
+  .sidebar-lists{display:block;flex:1;overflow:visible;padding:4px 0 18px}
+  .nav-list-btn{display:flex;width:100%;margin:6px 0 0;padding:12px;border-radius:8px}
+  .sidebar-create-form{margin-right:0}
+  .sidebar-empty-hint{margin-right:0}
+  .sidebar-note{display:flex;margin:18px 0 0;padding:12px}
+  [data-theme="dark"] .mobile-sidebar-toggle{border-color:#343a34;background:#1c201c;color:#d6dbd4}
+  [data-theme="dark"] .sidebar{border-color:#343a34;background:#171a17}
+  [data-theme="dark"] .mobile-sidebar-close{color:#b8bfb6}
+}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
