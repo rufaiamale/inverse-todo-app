@@ -35,6 +35,8 @@ A clean, responsive to-do list web application built with **React**, **TypeScrip
    npm test
    ```
 
+For the full manual release checklist covering auth, task views, sharing, avatars, themes, and responsive behavior, see [QA_TEST_GUIDE.md](QA_TEST_GUIDE.md).
+
 ## Supabase Database Setup
 
 The schema and RLS policies live in the ordered SQL files under `supabase/migrations/`.
