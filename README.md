@@ -9,10 +9,6 @@ A clean, responsive personal to-do list web application built with **React**, **
 - **Security:** Postgres Row Level Security (RLS) on `todo_lists` and `todo_items`
 - **Hosting:** Static hosting (Vercel, with SPA rewrites in `vercel.json`)
 
-## Test Account
-Email: judge@daymark-demo.example password:
-JudgeReview2026!
-
 ## Local Setup
 
 1. Install **Node.js** (LTS) and **npm**.
@@ -33,6 +29,10 @@ JudgeReview2026!
 5. Build for production:
    ```bash
    npm run build
+   ```
+6. Run the automated unit and UI checks:
+   ```bash
+   npm test
    ```
 
 ## Supabase Database Setup
@@ -58,6 +58,8 @@ A dedicated, non-personal test account is pre-seeded with sample lists (`Work`, 
 
 You can also sign up with any new email and password directly from `/signup`.
 
+While signed in, open the profile control in the top bar and choose **Change password**. A successful password reset or change returns to the dashboard without signing out.
+
 ## Deployment (Vercel)
 
 1. Import this GitHub repository in **Vercel**.
@@ -69,7 +71,13 @@ You can also sign up with any new email and password directly from `/signup`.
 
 Password recovery redirects to `/reset-password`. Add both the local URL (for example `http://localhost:5173/reset-password`) and the production reset-password URL to Supabase Auth **Redirect URLs**. The production **Site URL** should be the deployed app origin.
 
+For this deployment, set **Site URL** to `https://inverse-todo-app.vercel.app` and add these exact **Redirect URLs**:
+
+- `http://localhost:5173/reset-password`
+- `https://inverse-todo-app.vercel.app/reset-password`
+
 ## Known Notes
 
 - If email confirmation is enabled in Supabase Auth settings, newly registered users must confirm their email before signing in (the app displays an inline confirmation notice after signup).
 - The production bundle emits a Vite chunk-size notice (>500 kB) due to `@supabase/supabase-js` and `lucide-react` being bundled together; this does not affect functionality.
+- GitHub Actions runs `npm ci`, `npm test`, and `npm run build` on every push and pull request.

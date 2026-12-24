@@ -133,9 +133,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) return 'Supabase is not configured in this environment.'
     const { error } = await supabase.auth.updateUser({ password })
     if (error) return formatAuthError(error, 'login')
-    // End the recovery session so the user signs in with the new password.
-    const { error: signOutError } = await supabase.auth.signOut()
-    if (signOutError) return 'Password updated. Please sign out, then log in with your new password.'
     setIsPasswordRecovery(false)
     return null
   }

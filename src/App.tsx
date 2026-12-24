@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ListTodo, LogOut, Moon, Sun } from 'lucide-react'
+import { ChevronDown, KeyRound, ListTodo, LogOut, Moon, Sun } from 'lucide-react'
 import { AuthPage } from './components/AuthPage'
 import { ListsWorkspace } from './components/ListsWorkspace'
 import { ResetPasswordPage } from './components/ResetPasswordPage'
@@ -10,6 +10,7 @@ import type { AuthMode } from './lib/auth'
 function normalizePath(pathname: string): string {
   if (pathname === '/reset-password') return '/reset-password'
   if (pathname === '/forgot-password') return '/forgot-password'
+  if (pathname === '/change-password') return '/change-password'
   if (pathname === '/signup') return '/signup'
   if (pathname === '/login') return '/login'
   return '/'
@@ -95,8 +96,9 @@ function App() {
     )
   }
 
-  if (pathname === '/reset-password' || pathname === '/forgot-password') {
-    return <ResetPasswordPage recovery={isPasswordRecovery} theme={theme} onToggleTheme={toggleTheme} onBackToLogin={() => navigate('/login')} onComplete={() => navigate('/login')} />
+  if (pathname === '/reset-password' || pathname === '/forgot-password' || pathname === '/change-password') {
+    const changePassword = pathname === '/change-password'
+    return <ResetPasswordPage recovery={isPasswordRecovery} changePassword={changePassword} theme={theme} onToggleTheme={toggleTheme} onBackToLogin={() => navigate('/')} onComplete={() => navigate('/')} />
   }
 
   if (!session || !user) {
@@ -159,12 +161,19 @@ function App() {
           >
             {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
           </button>
-          <div className="account-chip" title={userEmail}>
-            <span className="avatar" aria-hidden="true">
-              {avatarInitial}
-            </span>
-            <span className="account-label">{userEmail}</span>
-          </div>
+          <details className="account-menu">
+            <summary className="account-chip" aria-label={`Account menu for ${userEmail}`}>
+              <span className="avatar" aria-hidden="true">{avatarInitial}</span>
+              <span className="account-label">{userEmail}</span>
+              <ChevronDown className="account-chevron" size={14} aria-hidden="true" />
+            </summary>
+            <div className="account-menu-panel">
+              <p className="account-menu-email">{userEmail}</p>
+              <button type="button" className="account-menu-action" onClick={() => navigate('/change-password')}>
+                <KeyRound size={15} aria-hidden="true" /> Change password
+              </button>
+            </div>
+          </details>
           <button
             type="button"
             className="logout-button"

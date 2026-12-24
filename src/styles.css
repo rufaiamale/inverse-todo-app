@@ -207,6 +207,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 [data-theme="dark"] .delete-confirm-title,[data-theme="dark"] .delete-confirm-text{color:#f1b7b1}
 [data-theme="dark"] .auth-alert.is-success,[data-theme="dark"] .workspace-alert.is-success{background:#1b291d;border-color:#345138;color:#b2dab7}
 
+.account-menu{position:relative}
+.account-menu>summary{list-style:none;cursor:pointer}
+.account-menu>summary::-webkit-details-marker{display:none}
+.account-chevron{flex:none;color:#90958c;transition:transform .15s ease}
+.account-menu[open] .account-chevron{transform:rotate(180deg)}
+.account-menu-panel{position:absolute;z-index:20;top:calc(100% + 10px);right:0;width:220px;padding:8px;border:1px solid #e5e8e2;border-radius:10px;background:#fff;box-shadow:0 12px 28px rgba(38,45,36,.12)}
+.account-menu-email{margin:3px 8px 8px;padding:4px 0 10px;border-bottom:1px solid #eef0eb;color:#858a81;font-size:11px;overflow-wrap:anywhere}
+.account-menu-action{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:#4e574d;text-align:left;font-size:12px;cursor:pointer}
+.account-menu-action:hover{background:#f1f4ef;color:#3f6048}
+[data-theme="dark"] .account-menu-panel{border-color:#343b34;background:#1c201c;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+[data-theme="dark"] .account-menu-email{border-color:#323832;color:#a2aa9f}
+[data-theme="dark"] .account-menu-action{color:#d7ddd5}
+[data-theme="dark"] .account-menu-action:hover{background:#272d27;color:#fff}
+@media(max-width:600px){.account-controls{gap:8px}.account-menu .account-label{display:none}.account-menu-panel{right:-40px}}
+
 /* Stretch 3: skip link for keyboard navigation */
 .skip-link{position:absolute;left:-9999px;top:12px;z-index:100;padding:8px 14px;border-radius:8px;background:var(--green);color:#fff;font-size:13px;font-weight:600;text-decoration:none}
 .skip-link:focus{left:16px}
