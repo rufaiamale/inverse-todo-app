@@ -6,6 +6,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Share2,
   Sparkles,
   Trash2,
   X,
@@ -15,9 +16,14 @@ import {
   MAX_LIST_NAME_LENGTH,
   createUserList,
   deleteUserList,
+  fetchListShares,
   fetchUserLists,
+  removeListShare,
   renameUserList,
+  shareListWithEmail,
   validateListName,
+  validateShareEmail,
+  type ListShare,
   type TodoList,
 } from '../lib/lists'
 
@@ -45,6 +51,11 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
 
   const [actionError, setActionError] = useState<string | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const [showSharePanel, setShowSharePanel] = useState(false)
+  const [shares, setShares] = useState<ListShare[]>([])
+  const [shareEmail, setShareEmail] = useState('')
+  const [shareBusy, setShareBusy] = useState(false)
+  const [shareLoading, setShareLoading] = useState(false)
 
   const createInputRef = useRef<HTMLInputElement>(null)
   const createTriggerRef = useRef<HTMLButtonElement>(null)
@@ -56,7 +67,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
     setLoading(true)
     setLoadError(null)
     try {
-      const fetched = await fetchUserLists(userId)
+      const fetched = await fetchUserLists()
       setLists(fetched)
       setSelectedListId((current) => {
         if (current && fetched.some((list) => list.id === current)) {
@@ -88,6 +99,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
   }, [loadLists])
 
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
+  const isListOwner = selectedList?.user_id === userId
 
   const handleSelectList = (listId: string) => {
     setSelectedListId(listId)
@@ -95,6 +107,61 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
     setConfirmingDelete(false)
     setActionError(null)
     setStatusMessage(null)
+    setShowSharePanel(false)
+    setShares([])
+  }
+
+  const openSharePanel = async () => {
+    if (!selectedList || !isListOwner) return
+    setShowSharePanel((open) => !open)
+    setActionError(null)
+    setStatusMessage(null)
+    if (showSharePanel) return
+    setShareLoading(true)
+    try {
+      setShares(await fetchListShares(selectedList.id))
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not load collaborators.')
+    } finally {
+      setShareLoading(false)
+    }
+  }
+
+  const handleShareSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!selectedList || !isListOwner || shareBusy) return
+    const validationError = validateShareEmail(shareEmail)
+    if (validationError) {
+      setActionError(validationError)
+      return
+    }
+    setShareBusy(true)
+    setActionError(null)
+    try {
+      await shareListWithEmail(selectedList.id, shareEmail)
+      setShareEmail('')
+      setShares(await fetchListShares(selectedList.id))
+      setStatusMessage('List shared successfully.')
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not share this list.')
+    } finally {
+      setShareBusy(false)
+    }
+  }
+
+  const handleRemoveShare = async (share: ListShare) => {
+    if (!selectedList || !isListOwner || shareBusy) return
+    setShareBusy(true)
+    setActionError(null)
+    try {
+      await removeListShare(selectedList.id, share.shared_with_user_id)
+      setShares((current) => current.filter((entry) => entry.id !== share.id))
+      setStatusMessage(`Removed access for ${share.shared_with_email}.`)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Could not remove this collaborator.')
+    } finally {
+      setShareBusy(false)
+    }
   }
 
   const openCreateForm = () => {
@@ -286,6 +353,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                     <ListTodo size={14} />
                   </span>
                   <span className="nav-list-name">{list.name}</span>
+                  {list.user_id !== userId && <span className="shared-badge">Shared</span>}
                   <span className="list-count" title={`${list.open_count} open items`}>
                     {list.open_count}
                   </span>
@@ -432,7 +500,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                 )}
 
                 <div className="list-actions-bar">
-                  {!isRenaming && (
+                  {isListOwner && !isRenaming && (
                     <button
                       ref={renameTriggerRef}
                       type="button"
@@ -444,20 +512,35 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                       <span>Rename</span>
                     </button>
                   )}
-                  <button
-                    ref={deleteTriggerRef}
-                    type="button"
-                    className="list-action-btn is-danger"
-                    onClick={() => {
-                      setConfirmingDelete(true)
-                      setIsRenaming(false)
-                      setActionError(null)
-                    }}
-                    disabled={deleting || confirmingDelete}
-                  >
-                    <Trash2 size={13} />
-                    <span>Delete list</span>
-                  </button>
+                  {isListOwner && (
+                    <button
+                      type="button"
+                      className="list-action-btn"
+                      onClick={() => void openSharePanel()}
+                      aria-expanded={showSharePanel}
+                      aria-controls="list-share-panel"
+                      disabled={deleting}
+                    >
+                      <Share2 size={13} />
+                      <span>{showSharePanel ? 'Close sharing' : 'Share'}</span>
+                    </button>
+                  )}
+                  {isListOwner && (
+                    <button
+                      ref={deleteTriggerRef}
+                      type="button"
+                      className="list-action-btn is-danger"
+                      onClick={() => {
+                        setConfirmingDelete(true)
+                        setIsRenaming(false)
+                        setActionError(null)
+                      }}
+                      disabled={deleting || confirmingDelete}
+                    >
+                      <Trash2 size={13} />
+                      <span>Delete list</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -468,6 +551,61 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                 <span>{selectedList.open_count === 0 ? 'ALL CLEAR' : 'OPEN'}</span>
               </div>
             </div>
+
+            {showSharePanel && isListOwner && (
+              <section
+                id="list-share-panel"
+                className="share-panel"
+                aria-labelledby="share-panel-title"
+              >
+                <div className="share-panel-heading">
+                  <div>
+                    <h2 id="share-panel-title">Share this list</h2>
+                    <p>Invite someone with an existing Daymark account.</p>
+                  </div>
+                </div>
+                <form className="share-form" onSubmit={handleShareSubmit} noValidate>
+                  <label className="sr-only" htmlFor="share-email">Collaborator email</label>
+                  <input
+                    id="share-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    value={shareEmail}
+                    onChange={(event) => setShareEmail(event.target.value)}
+                    disabled={shareBusy}
+                  />
+                  <button type="submit" className="btn-primary-sm" disabled={shareBusy}>
+                    {shareBusy ? 'Saving…' : 'Invite'}
+                  </button>
+                </form>
+                <div className="share-list" aria-live="polite">
+                  <h3>People with access</h3>
+                  {shareLoading ? (
+                    <p className="share-empty">Loading collaborators…</p>
+                  ) : shares.length === 0 ? (
+                    <p className="share-empty">Only you can access this list right now.</p>
+                  ) : (
+                    shares.map((share) => (
+                      <div className="share-person" key={share.id}>
+                        <span>{share.shared_with_email}</span>
+                        <button
+                          type="button"
+                          className="btn-ghost-sm"
+                          onClick={() => void handleRemoveShare(share)}
+                          disabled={shareBusy}
+                          aria-label={`Remove ${share.shared_with_email}`}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
+            )}
+
+            {!isListOwner && <p className="collaborator-note">You have access to this shared list.</p>}
 
             {confirmingDelete && (
               <div

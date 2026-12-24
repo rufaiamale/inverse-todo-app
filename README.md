@@ -1,6 +1,6 @@
 # Daymark (`inverse-todo-app`)
 
-A clean, responsive personal to-do list web application built with **React**, **TypeScript**, **Vite**, and **Supabase** (Auth + Postgres with Row Level Security). Each user can sign up, log in, manage multiple lists, and manage items within each list, with strict per-user data isolation enforced at the database level.
+A clean, responsive to-do list web application built with **React**, **TypeScript**, **Vite**, and **Supabase** (Auth + Postgres with Row Level Security). Users can sign up, log in, manage multiple lists, and collaborate on lists shared with them, with access rules enforced at the database level.
 
 ## Tech Stack
 
@@ -37,17 +37,18 @@ A clean, responsive personal to-do list web application built with **React**, **
 
 ## Supabase Database Setup
 
-The schema and RLS policies live in `supabase/migrations/20261223000000_create_todo_tables.sql`.
+The schema and RLS policies live in the ordered SQL files under `supabase/migrations/`.
 
 To apply the migration to a Supabase project:
-- **Via Supabase Dashboard:** Open **SQL Editor → New query**, paste the contents of `supabase/migrations/20261223000000_create_todo_tables.sql`, and click **Run**.
+- **Via Supabase Dashboard:** Open **SQL Editor → New query**, run each migration file in timestamp order, and click **Run** for each file.
 - **Via Supabase CLI:** Link your project (`supabase link --project-ref <ref>`) and run `supabase db push`.
 
 The migration creates:
 - `public.todo_lists` (`id`, `user_id`, `name` 1–80 chars trimmed, `created_at`, `updated_at`)
 - `public.todo_items` (`id`, `list_id`, `text` 1–240 chars trimmed, `is_done`, `created_at`, `updated_at`)
 - Indexes on `todo_lists(user_id)` and `todo_items(list_id)`
-- Strict RLS policies for `SELECT`, `INSERT`, `UPDATE`, and `DELETE` scoped to `auth.uid()` (with `todo_items` ownership validated through its parent `todo_lists` row).
+- Strict RLS policies for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`, with item access validated through each parent list.
+- Optional item due dates and positions, plus `public.list_shares` for owner-managed collaboration. A list owner can invite an existing account by email; collaborators can view and manage items but cannot rename or delete the list or manage its shares.
 
 ## Judge / Reviewer Test Account
 

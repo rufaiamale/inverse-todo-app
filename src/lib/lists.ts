@@ -11,6 +11,14 @@ export interface TodoList {
   open_count: number
 }
 
+export interface ListShare {
+  id: string
+  list_id: string
+  shared_with_user_id: string
+  shared_with_email: string
+  created_at: string
+}
+
 export function validateListName(name: string): string | null {
   const trimmed = name.trim()
 
@@ -22,6 +30,13 @@ export function validateListName(name: string): string | null {
     return `List name must be ${MAX_LIST_NAME_LENGTH} characters or fewer.`
   }
 
+  return null
+}
+
+export function validateShareEmail(email: string): string | null {
+  const trimmed = email.trim()
+  if (!trimmed) return 'Enter the email address of the person to invite.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return 'Enter a valid email address.'
   return null
 }
 
@@ -43,7 +58,7 @@ function formatListError(error: unknown, fallback: string): string {
   return message || fallback
 }
 
-export async function fetchUserLists(userId: string): Promise<TodoList[]> {
+export async function fetchUserLists(): Promise<TodoList[]> {
   if (!supabase) {
     throw new Error('Supabase is not configured.')
   }
@@ -51,7 +66,6 @@ export async function fetchUserLists(userId: string): Promise<TodoList[]> {
   const { data: lists, error: listsError } = await supabase
     .from('todo_lists')
     .select('id, user_id, name, created_at, updated_at')
-    .eq('user_id', userId)
     .order('created_at', { ascending: true })
 
   if (listsError) {
@@ -83,6 +97,35 @@ export async function fetchUserLists(userId: string): Promise<TodoList[]> {
     ...list,
     open_count: countsByList.get(list.id) ?? 0,
   }))
+}
+
+export async function fetchListShares(listId: string): Promise<ListShare[]> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { data, error } = await supabase
+    .from('list_shares')
+    .select('id, list_id, shared_with_user_id, shared_with_email, created_at')
+    .eq('list_id', listId)
+    .order('created_at', { ascending: true })
+  if (error) throw new Error(formatListError(error, 'Could not load collaborators.'))
+  return data ?? []
+}
+
+export async function shareListWithEmail(listId: string, email: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { error } = await supabase.rpc('share_todo_list_with_email', {
+    target_list_id: listId,
+    invited_email: email.trim(),
+  })
+  if (error) throw new Error(formatListError(error, 'Could not share this list.'))
+}
+
+export async function removeListShare(listId: string, userId: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.')
+  const { error } = await supabase.rpc('remove_todo_list_share', {
+    target_list_id: listId,
+    target_user_id: userId,
+  })
+  if (error) throw new Error(formatListError(error, 'Could not remove this collaborator.'))
 }
 
 export async function createUserList(userId: string, rawName: string): Promise<TodoList> {
