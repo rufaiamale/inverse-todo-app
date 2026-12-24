@@ -47,6 +47,10 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
   const createInputRef = useRef<HTMLInputElement>(null)
+  const createTriggerRef = useRef<HTMLButtonElement>(null)
+  const renameTriggerRef = useRef<HTMLButtonElement>(null)
+  const deleteTriggerRef = useRef<HTMLButtonElement>(null)
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null)
 
   const loadLists = useCallback(async () => {
     setLoading(true)
@@ -68,14 +72,20 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
   }, [userId])
 
   useEffect(() => {
-    void loadLists()
-  }, [loadLists])
+    if (confirmingDelete) {
+      cancelDeleteRef.current?.focus()
+    }
+  }, [confirmingDelete])
 
   const handleOpenCountChange = useCallback((listId: string, openCount: number) => {
     setLists((prev) =>
       prev.map((list) => (list.id === listId ? { ...list, open_count: openCount } : list)),
     )
   }, [])
+
+  useEffect(() => {
+    void loadLists()
+  }, [loadLists])
 
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
 
@@ -204,6 +214,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
         <div className="sidebar-heading">
           <span>Your space</span>
           <button
+            ref={createTriggerRef}
             className="icon-button is-interactive"
             type="button"
             aria-label="Create a new list"
@@ -229,6 +240,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                   setShowCreateForm(false)
                   setNewListName('')
                   setActionError(null)
+                  createTriggerRef.current?.focus()
                 }
               }}
               disabled={creating}
@@ -291,7 +303,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
         </div>
       </aside>
 
-      <section className="content" aria-labelledby="page-title">
+      <section id="main-content" className="content" aria-labelledby="page-title" tabIndex={-1}>
         {actionError && (
           <div className="workspace-alert is-error" role="alert">
             <span>{actionError}</span>
@@ -307,7 +319,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
         )}
 
         {statusMessage && (
-          <div className="workspace-alert is-success" role="status">
+          <div className="workspace-alert is-success" role="status" aria-live="polite" aria-atomic="true">
             <span>{statusMessage}</span>
             <button
               type="button"
@@ -387,6 +399,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                         if (event.key === 'Escape') {
                           setIsRenaming(false)
                           setActionError(null)
+                          setTimeout(() => renameTriggerRef.current?.focus(), 0)
                         }
                       }}
                       disabled={renaming}
@@ -421,6 +434,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                 <div className="list-actions-bar">
                   {!isRenaming && (
                     <button
+                      ref={renameTriggerRef}
                       type="button"
                       className="list-action-btn"
                       onClick={startRename}
@@ -431,6 +445,7 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                     </button>
                   )}
                   <button
+                    ref={deleteTriggerRef}
                     type="button"
                     className="list-action-btn is-danger"
                     onClick={() => {
@@ -455,7 +470,18 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
             </div>
 
             {confirmingDelete && (
-              <div className="delete-confirm-card" role="alertdialog" aria-labelledby="delete-title">
+              <div
+                className="delete-confirm-card"
+                role="alertdialog"
+                aria-modal="false"
+                aria-labelledby="delete-title"
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && !deleting) {
+                    setConfirmingDelete(false)
+                    deleteTriggerRef.current?.focus()
+                  }
+                }}
+              >
                 <div>
                   <p id="delete-title" className="delete-confirm-title">
                     Delete “{selectedList.name}”?
@@ -474,9 +500,13 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
                     {deleting ? 'Deleting…' : 'Confirm delete'}
                   </button>
                   <button
+                    ref={cancelDeleteRef}
                     type="button"
                     className="btn-ghost-sm"
-                    onClick={() => setConfirmingDelete(false)}
+                    onClick={() => {
+                      setConfirmingDelete(false)
+                      deleteTriggerRef.current?.focus()
+                    }}
                     disabled={deleting}
                   >
                     Cancel

@@ -16,6 +16,9 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<AuthResult>
   signUp: (email: string, password: string) => Promise<AuthResult>
   signOut: () => Promise<string | null>
+  sendPasswordReset: (email: string, redirectTo: string) => Promise<string | null>
+  updatePassword: (password: string) => Promise<string | null>
+  isPasswordRecovery: boolean
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -23,6 +26,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured)
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
 
   useEffect(() => {
     if (!supabase) {
@@ -48,9 +52,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return
       setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true)
       setLoading(false)
     })
 
@@ -118,6 +123,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null
   }
 
+  const sendPasswordReset = async (email: string, redirectTo: string): Promise<string | null> => {
+    if (!supabase) return 'Supabase is not configured in this environment.'
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo })
+    return error ? formatAuthError(error, 'login') : null
+  }
+
+  const updatePassword = async (password: string): Promise<string | null> => {
+    if (!supabase) return 'Supabase is not configured in this environment.'
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) return formatAuthError(error, 'login')
+    // End the recovery session so the user signs in with the new password.
+    const { error: signOutError } = await supabase.auth.signOut()
+    if (signOutError) return 'Password updated. Please sign out, then log in with your new password.'
+    setIsPasswordRecovery(false)
+    return null
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -128,6 +150,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
+        sendPasswordReset,
+        updatePassword,
+        isPasswordRecovery,
       }}
     >
       {children}

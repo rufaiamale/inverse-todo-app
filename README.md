@@ -9,6 +9,10 @@ A clean, responsive personal to-do list web application built with **React**, **
 - **Security:** Postgres Row Level Security (RLS) on `todo_lists` and `todo_items`
 - **Hosting:** Static hosting (Vercel, with SPA rewrites in `vercel.json`)
 
+## Test Account
+Email: judge@daymark-demo.example password:
+JudgeReview2026!
+
 ## Local Setup
 
 1. Install **Node.js** (LTS) and **npm**.
@@ -62,6 +66,8 @@ You can also sign up with any new email and password directly from `/signup`.
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
 4. Deploy to get your public HTTPS URL, then add that URL to **Supabase Dashboard → Authentication → URL Configuration** (**Site URL** and **Redirect URLs**).
+
+Password recovery redirects to `/reset-password`. Add both the local URL (for example `http://localhost:5173/reset-password`) and the production reset-password URL to Supabase Auth **Redirect URLs**. The production **Site URL** should be the deployed app origin.
 
 ## Known Notes
 

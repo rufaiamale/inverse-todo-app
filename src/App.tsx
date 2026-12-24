@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react'
-import { ListTodo, LogOut } from 'lucide-react'
+import { ListTodo, LogOut, Moon, Sun } from 'lucide-react'
 import { AuthPage } from './components/AuthPage'
 import { ListsWorkspace } from './components/ListsWorkspace'
+import { ResetPasswordPage } from './components/ResetPasswordPage'
 import { useAuth } from './hooks/useAuth'
+import { useTheme } from './hooks/useTheme'
 import type { AuthMode } from './lib/auth'
 
 function normalizePath(pathname: string): string {
+  if (pathname === '/reset-password') return '/reset-password'
+  if (pathname === '/forgot-password') return '/forgot-password'
   if (pathname === '/signup') return '/signup'
   if (pathname === '/login') return '/login'
   return '/'
 }
 
 function App() {
-  const { session, user, loading, isConfigured, signOut } = useAuth()
+  const { session, user, loading, isConfigured, signOut, isPasswordRecovery } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname),
   )
@@ -46,15 +51,20 @@ function App() {
   useEffect(() => {
     if (loading || !isConfigured) return
 
-    if (!session && pathname !== '/login' && pathname !== '/signup') {
+    if (isPasswordRecovery && pathname !== '/reset-password') {
+      navigate('/reset-password', true)
+      return
+    }
+
+    if (!session && pathname !== '/login' && pathname !== '/signup' && pathname !== '/reset-password' && pathname !== '/forgot-password') {
       navigate('/login', true)
       return
     }
 
-    if (session && (pathname === '/login' || pathname === '/signup')) {
+    if (session && !isPasswordRecovery && (pathname === '/login' || pathname === '/signup' || pathname === '/forgot-password')) {
       navigate('/', true)
     }
-  }, [loading, isConfigured, session, pathname])
+  }, [loading, isConfigured, session, pathname, isPasswordRecovery])
 
   if (!isConfigured) {
     return (
@@ -85,12 +95,19 @@ function App() {
     )
   }
 
+  if (pathname === '/reset-password' || pathname === '/forgot-password') {
+    return <ResetPasswordPage recovery={isPasswordRecovery} theme={theme} onToggleTheme={toggleTheme} onBackToLogin={() => navigate('/login')} onComplete={() => navigate('/login')} />
+  }
+
   if (!session || !user) {
     const mode: AuthMode = pathname === '/signup' ? 'signup' : 'login'
     return (
       <AuthPage
         mode={mode}
         onSwitchMode={(nextMode) => navigate(nextMode === 'signup' ? '/signup' : '/login')}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onForgotPassword={() => navigate('/forgot-password')}
       />
     )
   }
@@ -111,6 +128,9 @@ function App() {
 
   return (
     <main className="page-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <header className="topbar">
         <a
           className="brand"
@@ -130,6 +150,15 @@ function App() {
         </a>
 
         <div className="account-controls">
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+          </button>
           <div className="account-chip" title={userEmail}>
             <span className="avatar" aria-hidden="true">
               {avatarInitial}

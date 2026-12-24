@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react'
-import { ListTodo } from 'lucide-react'
+import { ListTodo, Moon, Sun } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { validateAuthInput, type AuthMode } from '../lib/auth'
+import type { Theme } from '../hooks/useTheme'
 
 interface AuthPageProps {
   mode: AuthMode
   onSwitchMode: (nextMode: AuthMode) => void
+  theme: Theme
+  onToggleTheme: () => void
+  onForgotPassword: () => void
 }
 
-export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
+export function AuthPage({ mode, onSwitchMode, theme, onToggleTheme, onForgotPassword }: AuthPageProps) {
   const { signIn, signUp } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -61,13 +65,24 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
 
   return (
     <main className="auth-shell">
-      <div className="auth-brand">
-        <span className="brand-mark">
-          <ListTodo size={19} strokeWidth={2.2} />
-        </span>
-        <span>
-          daymark<span className="brand-period">.</span>
-        </span>
+      <div className="auth-topbar">
+        <div className="auth-brand">
+          <span className="brand-mark">
+            <ListTodo size={19} strokeWidth={2.2} />
+          </span>
+          <span>
+            daymark<span className="brand-period">.</span>
+          </span>
+        </div>
+        <button
+          type="button"
+          className="theme-toggle-btn"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+        </button>
       </div>
 
       <section className="auth-card" aria-labelledby="auth-heading">
@@ -104,7 +119,7 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
         </p>
 
         {errorMessage && (
-          <div className="auth-alert is-error" role="alert">
+          <div id="auth-error" className="auth-alert is-error" role="alert">
             {errorMessage}
           </div>
         )}
@@ -126,6 +141,8 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
               placeholder="you@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={Boolean(errorMessage)}
+              aria-describedby={errorMessage ? 'auth-error' : undefined}
               disabled={submitting}
               required
             />
@@ -141,6 +158,8 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
               placeholder={isSignup ? 'At least 6 characters' : 'Enter your password'}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              aria-invalid={Boolean(errorMessage)}
+              aria-describedby={errorMessage ? 'auth-error' : undefined}
               disabled={submitting}
               required
             />
@@ -156,6 +175,14 @@ export function AuthPage({ mode, onSwitchMode }: AuthPageProps) {
                 : 'Log in'}
           </button>
         </form>
+
+        {!isSignup && (
+          <p className="auth-switch auth-forgot">
+            <button type="button" className="auth-link" onClick={onForgotPassword}>
+              Forgot password?
+            </button>
+          </p>
+        )}
 
         <p className="auth-switch">
           {isSignup ? 'Already have an account? ' : 'Need an account? '}

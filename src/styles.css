@@ -142,3 +142,104 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   .add-task-submit{width:36px;height:36px}
   .auth-field input,.list-name-input,.rename-input,.item-edit-input{font-size:16px}
 }
+
+/* Stretch 1: item filter tabs and clear completed action */
+.items-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0ec}
+.filter-tabs{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:8px;background:#f3f4ef}
+.filter-tab{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#72766f;font-size:12px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s}
+.filter-tab:hover:not(.is-active){color:var(--ink)}
+.filter-tab.is-active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(41,45,41,.08)}
+.clear-completed-btn{height:28px;padding:0 10px;border:1px solid #e2e5de;border-radius:7px;background:#fff;color:#6c7069;font-size:12px;font-weight:500;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.clear-completed-btn:hover:not(:disabled){background:#fdf4f3;border-color:#e7c6c2;color:#8f3a32}
+.clear-completed-btn:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){.filter-tab,.clear-completed-btn{height:32px}}
+
+/* Stretch 2: theme toggle & dark mode palette */
+.auth-topbar{width:100%;max-width:410px;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.auth-topbar .auth-brand{margin-bottom:0}
+.theme-toggle-btn{width:32px;height:32px;display:grid;place-items:center;border:1px solid #dfe3dc;border-radius:8px;background:#fff;color:#5a5f58;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.theme-toggle-btn:hover{background:#f1f4ef;border-color:#cdd4c9;color:var(--ink)}
+
+[data-theme="dark"]{
+  color-scheme:dark;
+  color:#e7eae5;
+  background:#151815;
+  --ink:#e7eae5;
+  --muted:#9aa097;
+  --line:#2a2f2a;
+  --green:#6f9577;
+}
+[data-theme="dark"] .topbar,[data-theme="dark"] .sidebar,[data-theme="dark"] .section-heading,[data-theme="dark"] .items-toolbar,[data-theme="dark"] .add-task-form,[data-theme="dark"] .task-row{border-color:#2a2f2a}
+[data-theme="dark"] .brand-mark,[data-theme="dark"] .empty-icon{background:#232c24;color:#8eb395}
+[data-theme="dark"] .avatar{background:#232c24;border-color:#344036;color:#9cc0a3}
+[data-theme="dark"] .account-chip,[data-theme="dark"] .auth-loading,[data-theme="dark"] .sidebar-empty-hint,[data-theme="dark"] .items-state{color:#a1a79e}
+[data-theme="dark"] .logout-button,[data-theme="dark"] .theme-toggle-btn,[data-theme="dark"] .btn-ghost-sm,[data-theme="dark"] .list-action-btn,[data-theme="dark"] .clear-completed-btn{background:#1e221e;border-color:#323832;color:#d6dbd4}
+[data-theme="dark"] .logout-button:hover:not(:disabled),[data-theme="dark"] .theme-toggle-btn:hover,[data-theme="dark"] .btn-ghost-sm:hover:not(:disabled),[data-theme="dark"] .list-action-btn:hover:not(:disabled){background:#272c27;border-color:#424a42;color:#fff}
+[data-theme="dark"] .auth-card,[data-theme="dark"] .task-card,[data-theme="dark"] .state-card,[data-theme="dark"] .sidebar-create-form{background:#1c201c;border-color:#2c322c;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+[data-theme="dark"] .sidebar-note{background:#191d19;border-color:#2a2f2a}
+[data-theme="dark"] .sidebar-note p{color:#9ca299}
+[data-theme="dark"] .auth-tabs,[data-theme="dark"] .filter-tabs{background:#252a25}
+[data-theme="dark"] .auth-tab,[data-theme="dark"] .filter-tab{color:#a2a89f}
+[data-theme="dark"] .auth-tab.is-active,[data-theme="dark"] .filter-tab.is-active{background:#1c201c;color:#f0f3ee;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+[data-theme="dark"] .auth-field label{color:#c9cec7}
+[data-theme="dark"] .auth-field input,[data-theme="dark"] .list-name-input,[data-theme="dark"] .rename-input,[data-theme="dark"] .item-edit-input{background:#141714;border-color:#343a34;color:#eef1ec}
+[data-theme="dark"] .auth-field input:focus,[data-theme="dark"] .list-name-input:focus,[data-theme="dark"] .rename-input:focus,[data-theme="dark"] .item-edit-input:focus{background:#181c18;border-color:var(--green)}
+[data-theme="dark"] .add-task-input{color:#eef1ec}
+[data-theme="dark"] .add-task-input::placeholder{color:#7f867d}
+[data-theme="dark"] .add-plus{border-color:#363c36;color:#8eb395}
+[data-theme="dark"] .add-task-submit{background:#232c24;color:#9cc0a3}
+[data-theme="dark"] .add-task-submit:hover:not(:disabled){background:var(--green);color:#fff}
+[data-theme="dark"] .nav-list{color:#aeb4ab}
+[data-theme="dark"] .nav-list-btn:hover:not(.active){background:#232823;color:#e7eae5}
+[data-theme="dark"] .nav-list.active{background:#232f25;color:#a8cca9}
+[data-theme="dark"] .list-count{color:#96b899}
+[data-theme="dark"] .title-row h1,[data-theme="dark"] .section-heading h2{color:#f0f3ee}
+[data-theme="dark"] .progress-ring{border-color:#323b32;background:conic-gradient(#6f9577 0deg,#2a312a 0deg 360deg)}
+[data-theme="dark"] .progress-ring:before{background:#151815}
+[data-theme="dark"] .progress-ring span{color:#d3dad1}
+[data-theme="dark"] .task-total{background:#232a23;color:#9ab69c}
+[data-theme="dark"] .task-row{color:#dce0da}
+[data-theme="dark"] .task-check{border-color:#444b44}
+[data-theme="dark"] .is-done .task-text{color:#767c74;text-decoration-color:#5b6159}
+[data-theme="dark"] .item-icon-btn{color:#90968d}
+[data-theme="dark"] .item-icon-btn:hover:not(:disabled){background:#272c27;color:#eef1ec}
+[data-theme="dark"] .auth-alert.is-error,[data-theme="dark"] .workspace-alert.is-error,[data-theme="dark"] .topbar-alert,[data-theme="dark"] .delete-confirm-card{background:#2a1c1b;border-color:#5a322e;color:#f1b7b1}
+[data-theme="dark"] .delete-confirm-title,[data-theme="dark"] .delete-confirm-text{color:#f1b7b1}
+[data-theme="dark"] .auth-alert.is-success,[data-theme="dark"] .workspace-alert.is-success{background:#1b291d;border-color:#345138;color:#b2dab7}
+
+/* Stretch 3: skip link for keyboard navigation */
+.skip-link{position:absolute;left:-9999px;top:12px;z-index:100;padding:8px 14px;border-radius:8px;background:var(--green);color:#fff;font-size:13px;font-weight:600;text-decoration:none}
+.skip-link:focus{left:16px}
+
+/* Stretch 4: due dates and overdue highlighting */
+.task-main{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.due-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid #e2e5de;background:#f6f7f3;color:#6c7069;font-size:11px;font-weight:500;white-space:nowrap}
+.due-badge.is-overdue{border-color:#e7c6c2;background:#fdf4f3;color:#a03d34;font-weight:600}
+.is-done .due-badge{opacity:.65}
+.due-date-input{height:30px;padding:0 8px;border:1px solid #dde0d9;border-radius:7px;background:#fcfcfa;color:#5a5f58;font:inherit;font-size:12px;flex-shrink:0}
+.due-date-input:focus{border-color:var(--green);background:#fff}
+.due-date-input:disabled{opacity:.55;cursor:not-allowed}
+
+[data-theme="dark"] .due-badge{background:#242924;border-color:#343b34;color:#aeb4ab}
+[data-theme="dark"] .due-badge.is-overdue{background:#2a1c1b;border-color:#5a322e;color:#f1b7b1}
+[data-theme="dark"] .due-date-input{background:#141714;border-color:#343a34;color:#d6dbd4}
+[data-theme="dark"] .due-date-input:focus{background:#181c18;border-color:var(--green)}
+
+@media(max-width:600px){
+  .add-task-form{height:auto;min-height:54px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .add-task-input{flex:1 1 160px}
+  .item-edit-form{flex-wrap:wrap}
+  .item-edit-input{flex:1 1 160px}
+  .due-date-input{font-size:13px}
+}
+
+/* Stretch 5: drag-and-drop and keyboard reordering */
+.drag-handle-btn{width:24px;height:28px;margin-left:-8px;padding:0;border:0;border-radius:6px;background:transparent;color:#a0a49c;display:grid;place-items:center;cursor:grab;flex:none;transition:background-color .15s,color .15s}
+.drag-handle-btn:hover:not(:disabled){background:#f1f3ee;color:var(--ink)}
+.drag-handle-btn:active{cursor:grabbing}
+.drag-handle-btn:disabled{opacity:.4;cursor:not-allowed}
+.task-row.is-dragging{opacity:.45}
+.task-row.is-drag-over{box-shadow:inset 0 2px 0 var(--green);background:#f6f9f5}
+[data-theme="dark"] .drag-handle-btn{color:#7c827a}
+[data-theme="dark"] .drag-handle-btn:hover:not(:disabled){background:#272c27;color:#eef1ec}
+[data-theme="dark"] .task-row.is-drag-over{background:#1f2820}
