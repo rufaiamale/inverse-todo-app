@@ -1,29 +1,69 @@
-# Daymark To-do List
+# Daymark (`inverse-todo-app`)
 
-A small responsive to-do list app built with React, TypeScript, and Vite. This repository is being developed phase by phase from the accompanying product roadmap. The current screen is a static foundation preview; authentication and saved list/item actions are not implemented yet.
+A clean, responsive personal to-do list web application built with **React**, **TypeScript**, **Vite**, and **Supabase** (Auth + Postgres with Row Level Security). Each user can sign up, log in, manage multiple lists, and manage items within each list, with strict per-user data isolation enforced at the database level.
 
-## Local setup
+## Tech Stack
 
-1. Install Node.js (current LTS) and npm.
-2. Copy `.env.example` to `.env` and fill in the Supabase URL and public anon/publishable key. Never use a service-role key in a `VITE_` variable.
-3. Run `npm install`.
-4. Run `npm run dev` and open the local URL Vite prints.
-5. Run `npm run build` to create the production bundle in `dist/`.
+- **Frontend:** React 19, TypeScript, Vite 6, plain CSS, `lucide-react`
+- **Authentication & Database:** Supabase Auth + Supabase Postgres (`@supabase/supabase-js`)
+- **Security:** Postgres Row Level Security (RLS) on `todo_lists` and `todo_items`
+- **Hosting:** Static hosting (Vercel, with SPA rewrites in `vercel.json`)
 
-## Deployment
+## Local Setup
 
-The app is intended for static hosting such as Vercel. Connect the repository, use `npm run build` as the build command, and `dist` as the output directory. Add the public Supabase environment variables in the hosting provider when database integration is implemented. Configure Supabase Auth production URLs in the later authentication/deployment phases.
+1. Install **Node.js** (LTS) and **npm**.
+2. Clone the repository and install dependencies:
+   ```bash
+   npm install
+   ```
+3. Copy `.env.example` to `.env` and set the public Supabase variables:
+   ```env
+   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key
+   ```
+   > Never place a `SUPABASE_SERVICE_ROLE_KEY` or database password in any `VITE_` variable or committed file.
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
+5. Build for production:
+   ```bash
+   npm run build
+   ```
 
-## Supabase database setup
+## Supabase Database Setup
 
-The schema and row-level security policies are in `supabase/migrations/20261223000000_create_todo_tables.sql`. Install the Supabase CLI, link this project to the intended Supabase project, then run `supabase db push`; alternatively, review and apply the migration in the Supabase SQL editor. The migration creates `todo_lists` and `todo_items`, enables RLS, and restricts list/item access to the authenticated owner. Item ownership is checked through its parent list.
+The schema and RLS policies live in `supabase/migrations/20261223000000_create_todo_tables.sql`.
 
-For local client setup, put the project URL and public anon/publishable key in `.env` using the names from `.env.example`. The service-role key must never be used by this frontend. The client module is `src/lib/supabase.ts`; authentication and data flows are implemented in later roadmap phases.
+To apply the migration to a Supabase project:
+- **Via Supabase Dashboard:** Open **SQL Editor → New query**, paste the contents of `supabase/migrations/20261223000000_create_todo_tables.sql`, and click **Run**.
+- **Via Supabase CLI:** Link your project (`supabase link --project-ref <ref>`) and run `supabase db push`.
 
-## Progress
+The migration creates:
+- `public.todo_lists` (`id`, `user_id`, `name` 1–80 chars trimmed, `created_at`, `updated_at`)
+- `public.todo_items` (`id`, `list_id`, `text` 1–240 chars trimmed, `is_done`, `created_at`, `updated_at`)
+- Indexes on `todo_lists(user_id)` and `todo_items(list_id)`
+- Strict RLS policies for `SELECT`, `INSERT`, `UPDATE`, and `DELETE` scoped to `auth.uid()` (with `todo_items` ownership validated through its parent `todo_lists` row).
 
-See `IMPLEMENTATION_PROGRESS.md` for completed phases, checks, and the next assigned work.
+## Judge / Reviewer Test Account
 
-## Current status
+A dedicated, non-personal test account is pre-seeded with sample lists (`Work`, `Personal`) and a mix of open and completed items:
 
-Phases 1 and 2 are implemented. The displayed list and tasks are visual placeholders, not persisted data or working controls. Follow `todo-list-app-prd-roadmap.md` for the remaining implementation phases. No live deployment has been configured.
+- **Email:** `judge@daymark-demo.example`
+- **Password:** `JudgeReview2026!`
+
+You can also sign up with any new email and password directly from `/signup`.
+
+## Deployment (Vercel)
+
+1. Import this GitHub repository in **Vercel**.
+2. Keep the framework preset as **Vite** (`npm run build`, output directory `dist`). `vercel.json` is included so client-side routes (`/login`, `/signup`) rewrite cleanly to `/index.html`.
+3. Add environment variables in Vercel Project Settings:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+4. Deploy to get your public HTTPS URL, then add that URL to **Supabase Dashboard → Authentication → URL Configuration** (**Site URL** and **Redirect URLs**).
+
+## Known Notes
+
+- If email confirmation is enabled in Supabase Auth settings, newly registered users must confirm their email before signing in (the app displays an inline confirmation notice after signup).
+- The production bundle emits a Vite chunk-size notice (>500 kB) due to `@supabase/supabase-js` and `lucide-react` being bundled together; this does not affect functionality.
