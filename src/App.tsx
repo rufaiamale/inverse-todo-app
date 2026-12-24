@@ -192,7 +192,7 @@ function App() {
         </div>
       )}
 
-      <ListsWorkspace userId={user.id} userEmail={userEmail} />
+      <ListsWorkspace userId={user.id} />
     </main>
   )
 }

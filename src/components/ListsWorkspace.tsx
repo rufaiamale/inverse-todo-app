@@ -8,7 +8,6 @@ import {
   Plus,
   RefreshCw,
   Share2,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-react'
@@ -30,10 +29,9 @@ import {
 
 interface ListsWorkspaceProps {
   userId: string
-  userEmail: string
 }
 
-export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
+export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
   const [lists, setLists] = useState<TodoList[]>([])
   const [selectedListId, setSelectedListId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -414,12 +412,6 @@ export function ListsWorkspace({ userId, userEmail }: ListsWorkspaceProps) {
           )}
         </div>
 
-        <div className="sidebar-note">
-          <span className="note-icon">
-            <Sparkles size={15} />
-          </span>
-          <p>Signed in as {userEmail}.</p>
-        </div>
       </aside>
 
       <section id="main-content" className="content" aria-labelledby="page-title" tabIndex={-1}>
