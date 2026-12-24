@@ -49,6 +49,7 @@ The migration creates:
 - Indexes on `todo_lists(user_id)` and `todo_items(list_id)`
 - Strict RLS policies for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`, with item access validated through each parent list.
 - Optional item due dates and positions, plus `public.list_shares` for owner-managed collaboration. A list owner can invite an existing account by email; collaborators can view and manage items but cannot rename or delete the list or manage its shares.
+- A private `profile-avatars` Storage bucket with per-user upload, replace, and remove access. Avatar reads are limited to the account owner and users connected through a shared list. Photos use the stable path `<user-id>/avatar` and accept JPEG, PNG, or WebP up to 5 MB.
 
 ## Judge / Reviewer Test Account
 
@@ -60,6 +61,8 @@ A dedicated, non-personal test account is pre-seeded with sample lists (`Work`, 
 You can also sign up with a name, email, and password directly from `/signup`. The account menu lets users add or update their profile name later.
 
 While signed in, open the profile control in the top bar and choose **Change password**. A successful password reset or change returns to the dashboard without signing out.
+
+The profile control also lets users add, replace, or remove a profile photo. Apply `supabase/migrations/20261224030000_add_private_profile_avatars.sql` after the list-sharing migration to create the private Storage bucket and its access policies. Signed photo links expire after one hour.
 
 ## Deployment (Vercel)
 

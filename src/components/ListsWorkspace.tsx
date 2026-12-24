@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { ListItemsPanel } from './ListItemsPanel'
+import { createSignedProfilePhotoUrl } from '../lib/profilePhotos'
 import {
   MAX_LIST_NAME_LENGTH,
   createUserList,
@@ -52,6 +53,8 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [showSharePanel, setShowSharePanel] = useState(false)
   const [shares, setShares] = useState<ListShare[]>([])
+  const [shareAvatarUrls, setShareAvatarUrls] = useState<Record<string, string>>({})
+  const [ownerAvatarUrl, setOwnerAvatarUrl] = useState<string | null>(null)
   const [shareEmail, setShareEmail] = useState('')
   const [shareBusy, setShareBusy] = useState(false)
   const [shareLoading, setShareLoading] = useState(false)
@@ -115,6 +118,31 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
   const isListOwner = selectedList?.user_id === userId
 
+  useEffect(() => {
+    let cancelled = false
+    setOwnerAvatarUrl(null)
+    if (!selectedList || isListOwner) return
+    void createSignedProfilePhotoUrl(selectedList.user_id).then((url) => {
+      if (!cancelled) setOwnerAvatarUrl(url)
+    }).catch(() => {
+      if (!cancelled) setOwnerAvatarUrl(null)
+    })
+    return () => { cancelled = true }
+  }, [selectedList?.id, selectedList?.user_id, isListOwner])
+
+  const loadSharesAndAvatars = async (listId: string) => {
+    const nextShares = await fetchListShares(listId)
+    setShares(nextShares)
+    const entries = await Promise.all(nextShares.map(async (share) => {
+      try {
+        return [share.shared_with_user_id, await createSignedProfilePhotoUrl(share.shared_with_user_id)] as const
+      } catch {
+        return [share.shared_with_user_id, null] as const
+      }
+    }))
+    setShareAvatarUrls(Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => Boolean(entry[1]))))
+  }
+
   const handleSelectList = (listId: string) => {
     setSelectedListId(listId)
     setIsRenaming(false)
@@ -123,6 +151,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
     setStatusMessage(null)
     setShowSharePanel(false)
     setShares([])
+    setShareAvatarUrls({})
     setMobileListsOpen(false)
   }
 
@@ -134,7 +163,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
     if (showSharePanel) return
     setShareLoading(true)
     try {
-      setShares(await fetchListShares(selectedList.id))
+      await loadSharesAndAvatars(selectedList.id)
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not load collaborators.')
     } finally {
@@ -155,7 +184,7 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
     try {
       await shareListWithEmail(selectedList.id, shareEmail)
       setShareEmail('')
-      setShares(await fetchListShares(selectedList.id))
+      await loadSharesAndAvatars(selectedList.id)
       setStatusMessage('List shared successfully.')
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not share this list.')
@@ -171,6 +200,11 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
     try {
       await removeListShare(selectedList.id, share.shared_with_user_id)
       setShares((current) => current.filter((entry) => entry.id !== share.id))
+      setShareAvatarUrls((current) => {
+        const next = { ...current }
+        delete next[share.shared_with_user_id]
+        return next
+      })
       setStatusMessage(`Removed access for ${share.shared_with_email}.`)
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Could not remove this collaborator.')
@@ -532,10 +566,17 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
                     </div>
                   </form>
                 ) : (
-                  <h1 id="page-title">
-                    {selectedList.name}
-                    <span className="title-period">.</span>
-                  </h1>
+                  <div className="list-title-line">
+                    {!isListOwner && (
+                      <span className="shared-owner-avatar" title="List owner" aria-label="List owner">
+                        {ownerAvatarUrl ? <img className="avatar-image" src={ownerAvatarUrl} alt="" onError={() => setOwnerAvatarUrl(null)} /> : <ListTodo size={17} aria-hidden="true" />}
+                      </span>
+                    )}
+                    <h1 id="page-title">
+                      {selectedList.name}
+                      <span className="title-period">.</span>
+                    </h1>
+                  </div>
                 )}
 
                 <div className="list-actions-bar">
@@ -627,7 +668,14 @@ export function ListsWorkspace({ userId }: ListsWorkspaceProps) {
                   ) : (
                     shares.map((share) => (
                       <div className="share-person" key={share.id}>
-                        <span>{share.shared_with_email}</span>
+                        <span className="share-person-identity">
+                          <span className="share-person-avatar" aria-hidden="true">
+                            {shareAvatarUrls[share.shared_with_user_id]
+                              ? <img className="avatar-image" src={shareAvatarUrls[share.shared_with_user_id]} alt="" onError={() => setShareAvatarUrls((current) => { const next = { ...current }; delete next[share.shared_with_user_id]; return next })} />
+                              : share.shared_with_email.charAt(0).toUpperCase()}
+                          </span>
+                          <span>{share.shared_with_email}</span>
+                        </span>
                         <button
                           type="button"
                           className="btn-ghost-sm"

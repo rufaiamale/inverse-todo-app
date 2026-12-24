@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ChevronDown, KeyRound, ListTodo, LogOut, Moon, Sun } from 'lucide-react'
+import { Camera, ChevronDown, KeyRound, ListTodo, LogOut, Moon, Sun, Trash2 } from 'lucide-react'
 import { AuthPage } from './components/AuthPage'
 import { ListsWorkspace } from './components/ListsWorkspace'
 import { ResetPasswordPage } from './components/ResetPasswordPage'
 import { useAuth } from './hooks/useAuth'
 import { useTheme } from './hooks/useTheme'
 import { MAX_PROFILE_NAME_LENGTH, validateProfileName, type AuthMode } from './lib/auth'
+import { createSignedProfilePhotoUrl, removeProfilePhoto, uploadProfilePhoto } from './lib/profilePhotos'
 
 function normalizePath(pathname: string): string {
   if (pathname === '/reset-password') return '/reset-password'
@@ -28,11 +29,28 @@ function App() {
   const [savingName, setSavingName] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
   const [nameStatus, setNameStatus] = useState<string | null>(null)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [avatarBusy, setAvatarBusy] = useState(false)
+  const [avatarError, setAvatarError] = useState<string | null>(null)
+  const [avatarStatus, setAvatarStatus] = useState<string | null>(null)
   const accountMenuRef = useRef<HTMLDetailsElement>(null)
+  const avatarInputRef = useRef<HTMLInputElement>(null)
   const storedName = typeof user?.user_metadata?.display_name === 'string'
     ? user.user_metadata.display_name.trim()
     : ''
   const userName = storedName || null
+
+  useEffect(() => {
+    let cancelled = false
+    setAvatarUrl(null)
+    if (!user?.id) return
+    void createSignedProfilePhotoUrl(user.id).then((url) => {
+      if (!cancelled) setAvatarUrl(url)
+    }).catch(() => {
+      if (!cancelled) setAvatarUrl(null)
+    })
+    return () => { cancelled = true }
+  }, [user?.id])
 
   useEffect(() => {
     setNameDraft(storedName)
@@ -181,6 +199,40 @@ function App() {
     }
   }
 
+  const handleAvatarSelection = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file || avatarBusy) return
+    setAvatarBusy(true)
+    setAvatarError(null)
+    setAvatarStatus(null)
+    try {
+      await uploadProfilePhoto(user.id, file)
+      setAvatarUrl(await createSignedProfilePhotoUrl(user.id))
+      setAvatarStatus('Profile photo updated.')
+    } catch (error) {
+      setAvatarError(error instanceof Error ? error.message : 'Could not update your profile photo.')
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
+
+  const handleAvatarRemoval = async () => {
+    if (avatarBusy) return
+    setAvatarBusy(true)
+    setAvatarError(null)
+    setAvatarStatus(null)
+    try {
+      await removeProfilePhoto(user.id)
+      setAvatarUrl(null)
+      setAvatarStatus('Profile photo removed.')
+    } catch (error) {
+      setAvatarError(error instanceof Error ? error.message : 'Could not remove your profile photo.')
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
+
   return (
     <main className="page-shell">
       <a className="skip-link" href="#main-content">
@@ -216,12 +268,39 @@ function App() {
           </button>
           <details ref={accountMenuRef} className="account-menu">
             <summary className="account-chip" aria-label={`Account menu for ${userName ?? userEmail}`}>
-              <span className="avatar" aria-hidden="true">{avatarInitial}</span>
+              <span className="avatar" aria-hidden="true">
+                {avatarUrl ? <img className="avatar-image" src={avatarUrl} alt="" onError={() => setAvatarUrl(null)} /> : avatarInitial}
+              </span>
               <span className="account-label">{userName ?? 'Add your name'}</span>
               <ChevronDown className="account-chevron" size={14} aria-hidden="true" />
             </summary>
             <div className="account-menu-panel">
               <p className="account-menu-email">{userEmail}</p>
+              <input
+                ref={avatarInputRef}
+                className="sr-only"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => void handleAvatarSelection(event)}
+                aria-label="Choose a profile photo"
+              />
+              <button
+                type="button"
+                className="account-menu-action"
+                onClick={() => avatarInputRef.current?.click()}
+                disabled={avatarBusy}
+              >
+                <Camera size={15} aria-hidden="true" />
+                {avatarBusy ? 'Updating photo…' : avatarUrl ? 'Change photo' : 'Add photo'}
+              </button>
+              {avatarUrl && (
+                <button type="button" className="account-menu-action" onClick={() => void handleAvatarRemoval()} disabled={avatarBusy}>
+                  <Trash2 size={15} aria-hidden="true" /> Remove photo
+                </button>
+              )}
+              <p className="avatar-help">JPEG, PNG, or WebP · up to 5 MB</p>
+              {avatarError && <p className="profile-name-feedback is-error" role="alert">{avatarError}</p>}
+              {avatarStatus && <p className="profile-name-feedback" role="status">{avatarStatus}</p>}
               <form className="profile-name-form" onSubmit={handleSaveName} noValidate>
                 <label htmlFor="profile-name">Your name</label>
                 <input
