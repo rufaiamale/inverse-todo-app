@@ -7,12 +7,13 @@ const appMocks = vi.hoisted(() => ({
   updateName: vi.fn(),
   toggleTheme: vi.fn(),
   theme: 'dark' as 'dark' | 'light',
+  authenticated: true,
 }))
 
 vi.mock('./hooks/useAuth', () => ({
   useAuth: () => ({
-    session: { user: { id: 'user-1' } },
-    user: { id: 'user-1', email: 'person@example.test', user_metadata: { display_name: 'Person' } },
+    session: appMocks.authenticated ? { user: { id: 'user-1' } } : null,
+    user: appMocks.authenticated ? { id: 'user-1', email: 'person@example.test', user_metadata: { display_name: 'Person' } } : null,
     loading: false,
     isConfigured: true,
     signOut: appMocks.signOut,
@@ -41,6 +42,7 @@ describe('App account controls', () => {
     appMocks.updateName.mockReset().mockResolvedValue(null)
     appMocks.toggleTheme.mockReset()
     appMocks.theme = 'dark'
+    appMocks.authenticated = true
     window.history.replaceState(null, '', '/')
   })
 
@@ -65,6 +67,19 @@ describe('App account controls', () => {
     rerender(<App />)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(appMocks.signOut).not.toHaveBeenCalled()
+  })
+
+  it('does not reopen logout confirmation after signing out and signing in again', () => {
+    const { rerender } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+    appMocks.authenticated = false
+    window.history.replaceState(null, '', '/login')
+    rerender(<App />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    appMocks.authenticated = true
+    window.history.replaceState(null, '', '/')
+    rerender(<App />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('confirms logout and reports a sign-out failure', async () => {

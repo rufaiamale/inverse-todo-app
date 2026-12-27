@@ -88,6 +88,52 @@ function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
+  useEffect(() => {
+    if (!logoutConfirmOpen) return
+    cancelLogoutRef.current?.focus()
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !signingOut) {
+        event.preventDefault()
+        setLogoutConfirmOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const dialog = document.querySelector<HTMLElement>('.logout-confirm-dialog')
+      const focusable = dialog?.querySelectorAll<HTMLElement>('button:not(:disabled)')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', handleDialogKeyDown)
+    return () => document.removeEventListener('keydown', handleDialogKeyDown)
+  }, [logoutConfirmOpen, signingOut])
+
+  useEffect(() => {
+    if (logoutConfirmOpen) {
+      logoutDialogWasOpenRef.current = true
+      return
+    }
+    if (logoutDialogWasOpenRef.current && !signingOut) {
+      logoutDialogWasOpenRef.current = false
+      logoutButtonRef.current?.focus()
+    }
+  }, [logoutConfirmOpen, signingOut])
+
+  useEffect(() => {
+    setLogoutConfirmOpen(false)
+    setSigningOut(false)
+    setLogoutError(null)
+    logoutDialogWasOpenRef.current = false
+  }, [user?.id])
+
   const navigate = (nextPath: string, replace = false) => {
     const normalized = normalizePath(nextPath)
     if (window.location.pathname !== normalized) {
@@ -201,47 +247,11 @@ function App() {
     if (error) {
       setLogoutError(error)
       setLogoutConfirmOpen(false)
+    } else {
+      setLogoutConfirmOpen(false)
+      logoutDialogWasOpenRef.current = false
     }
   }
-
-  useEffect(() => {
-    if (!logoutConfirmOpen) return
-    cancelLogoutRef.current?.focus()
-
-    const handleDialogKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !signingOut) {
-        event.preventDefault()
-        setLogoutConfirmOpen(false)
-        return
-      }
-      if (event.key !== 'Tab') return
-      const dialog = document.querySelector<HTMLElement>('.logout-confirm-dialog')
-      const focusable = dialog?.querySelectorAll<HTMLElement>('button:not(:disabled)')
-      if (!focusable?.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', handleDialogKeyDown)
-    return () => document.removeEventListener('keydown', handleDialogKeyDown)
-  }, [logoutConfirmOpen, signingOut])
-
-  useEffect(() => {
-    if (logoutConfirmOpen) {
-      logoutDialogWasOpenRef.current = true
-      return
-    }
-    if (logoutDialogWasOpenRef.current && !signingOut) {
-      logoutDialogWasOpenRef.current = false
-      logoutButtonRef.current?.focus()
-    }
-  }, [logoutConfirmOpen, signingOut])
 
   const handleAvatarSelection = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0]
