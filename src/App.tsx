@@ -24,6 +24,7 @@ function App() {
     normalizePath(window.location.pathname),
   )
   const [signingOut, setSigningOut] = useState(false)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
   const [nameDraft, setNameDraft] = useState('')
   const [savingName, setSavingName] = useState(false)
@@ -34,6 +35,9 @@ function App() {
   const [avatarError, setAvatarError] = useState<string | null>(null)
   const [avatarStatus, setAvatarStatus] = useState<string | null>(null)
   const accountMenuRef = useRef<HTMLDetailsElement>(null)
+  const logoutButtonRef = useRef<HTMLButtonElement>(null)
+  const cancelLogoutRef = useRef<HTMLButtonElement>(null)
+  const logoutDialogWasOpenRef = useRef(false)
   const avatarInputRef = useRef<HTMLInputElement>(null)
   const storedName = typeof user?.user_metadata?.display_name === 'string'
     ? user.user_metadata.display_name.trim()
@@ -196,8 +200,48 @@ function App() {
     setSigningOut(false)
     if (error) {
       setLogoutError(error)
+      setLogoutConfirmOpen(false)
     }
   }
+
+  useEffect(() => {
+    if (!logoutConfirmOpen) return
+    cancelLogoutRef.current?.focus()
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !signingOut) {
+        event.preventDefault()
+        setLogoutConfirmOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const dialog = document.querySelector<HTMLElement>('.logout-confirm-dialog')
+      const focusable = dialog?.querySelectorAll<HTMLElement>('button:not(:disabled)')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', handleDialogKeyDown)
+    return () => document.removeEventListener('keydown', handleDialogKeyDown)
+  }, [logoutConfirmOpen, signingOut])
+
+  useEffect(() => {
+    if (logoutConfirmOpen) {
+      logoutDialogWasOpenRef.current = true
+      return
+    }
+    if (logoutDialogWasOpenRef.current && !signingOut) {
+      logoutDialogWasOpenRef.current = false
+      logoutButtonRef.current?.focus()
+    }
+  }, [logoutConfirmOpen, signingOut])
 
   const handleAvatarSelection = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0]
@@ -257,15 +301,18 @@ function App() {
         </a>
 
         <div className="account-controls">
-          <button
-            type="button"
-            className="theme-toggle-btn"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
-          </button>
+          <div className="theme-toggle-control">
+            <button
+              type="button"
+              className="theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+            </button>
+            <span className="theme-toggle-label" aria-hidden="true">{theme === 'dark' ? 'Dark mode' : 'Light mode'}</span>
+          </div>
           <details ref={accountMenuRef} className="account-menu">
             <summary className="account-chip" aria-label={`Account menu for ${userName ?? userEmail}`}>
               <span className="avatar" aria-hidden="true">
@@ -333,7 +380,11 @@ function App() {
           <button
             type="button"
             className="logout-button"
-            onClick={handleLogout}
+            ref={logoutButtonRef}
+            onClick={() => {
+              setLogoutError(null)
+              setLogoutConfirmOpen(true)
+            }}
             disabled={signingOut}
           >
             <LogOut size={14} aria-hidden="true" />
@@ -345,6 +396,26 @@ function App() {
       {logoutError && (
         <div className="topbar-alert" role="alert">
           {logoutError}
+        </div>
+      )}
+
+      {logoutConfirmOpen && (
+        <div
+          className="logout-confirm-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !signingOut) setLogoutConfirmOpen(false)
+          }}
+        >
+          <section className="logout-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description">
+            <h2 id="logout-confirm-title">Log out of Inverse Tasks?</h2>
+            <p id="logout-confirm-description">You can sign back in at any time.</p>
+            <div className="logout-confirm-actions">
+              <button type="button" className="button-secondary" onClick={() => setLogoutConfirmOpen(false)} disabled={signingOut} ref={cancelLogoutRef}>Cancel</button>
+              <button type="button" className="logout-confirm-submit" onClick={() => void handleLogout()} disabled={signingOut}>
+                {signingOut ? 'Signing out…' : 'Log out'}
+              </button>
+            </div>
+          </section>
         </div>
       )}
 

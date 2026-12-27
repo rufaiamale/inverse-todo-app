@@ -31,6 +31,7 @@ Use this checklist before a release and after changes to authentication, tasks, 
 - [ ] From the profile menu, change the password; expected: success feedback appears and the user remains signed in.
 - [ ] Add and edit the profile name; expected: the account menu shows the saved name and the name persists after refresh.
 - [ ] Click outside the profile menu and press Escape; expected: the menu closes.
+- [ ] Click **Log out**; expected: an accessible confirmation dialog opens. Cancel, Escape, or the backdrop closes it without signing out; confirming signs out and a failure shows an error.
 
 ## Lists and task basics
 
@@ -79,6 +80,7 @@ Use this checklist before a release and after changes to authentication, tasks, 
 
 - [ ] In a new browser profile, confirm dark theme is the default.
 - [ ] Switch to light theme, refresh, and sign out/in; expected: the saved choice remains on that device.
+- [ ] Check the theme control in both themes; expected: its visible label names the active theme and its accessible label/tooltip describe the action.
 - [ ] Navigate Today, Upcoming, and owned/shared lists from the desktop sidebar; expected: active state and content match the selected destination.
 - [ ] At mobile width, open the navigation drawer, select a destination, and reopen it; expected: navigation works and the drawer closes after selection.
 - [ ] Close the mobile drawer with its close control, backdrop, and Escape; expected: focus returns to the menu button and background scrolling is restored.

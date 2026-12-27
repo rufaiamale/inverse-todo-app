@@ -333,9 +333,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .brand-mark{width:36px;height:36px;border-radius:12px;background:#fbe9e8;color:var(--coral)}
 .account-controls{gap:10px}
 .theme-toggle-btn,.logout-button{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:#565960}
+.theme-toggle-control{display:flex;align-items:center;gap:8px}
 .theme-toggle-btn{width:36px;display:grid;place-items:center;cursor:pointer}
+.theme-toggle-label{font-size:12px;color:var(--muted);white-space:nowrap}
 .theme-toggle-btn:hover,.logout-button:hover:not(:disabled){background:var(--surface-soft);border-color:#d7d7da}
 .logout-button{padding:0 12px}
+.logout-confirm-backdrop{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px;background:rgba(15,16,18,.58)}
+.logout-confirm-dialog{width:min(100%,400px);padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.logout-confirm-dialog h2{margin:0 0 8px;font-size:19px;letter-spacing:-.3px}
+.logout-confirm-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.logout-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.logout-confirm-actions button{min-height:38px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.logout-confirm-actions button:disabled{opacity:.6;cursor:not-allowed}
+.logout-confirm-submit{border:1px solid #c84d46;background:#d75a52;color:#fff}
+.logout-confirm-submit:hover:not(:disabled){background:#c94d46}
+[data-theme="dark"] .logout-confirm-dialog{background:#252629;border-color:#3a3b40;color:#f0f0f2}
+[data-theme="dark"] .logout-confirm-actions .button-secondary{background:#2b2c30;border-color:#414247;color:#e0e0e3}
 .account-chip{height:40px;padding:4px 8px;border-radius:12px}
 .account-chip:hover{background:var(--surface-soft)}
 .workspace{grid-template-columns:264px minmax(0,1fr);gap:0;min-height:calc(100vh - 72px);padding:0}
@@ -498,7 +511,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:900px){.workspace{grid-template-columns:230px minmax(0,1fr)}.content{padding:42px 30px 70px}}
 @media(max-width:600px){
   .topbar{height:64px;padding:0 16px}.brand{gap:8px;font-size:16px}.brand-mark{width:33px;height:33px}
-  .account-controls{gap:6px}.account-chip{gap:6px;padding:3px}.account-menu .account-label{max-width:70px;font-size:10px}.account-chevron{display:none}.theme-toggle-btn{width:33px;height:33px}.logout-button{width:34px;min-width:34px;height:34px;padding:0}
+  .account-controls{gap:6px}.account-chip{gap:6px;padding:3px}.account-menu .account-label{max-width:70px;font-size:10px}.account-chevron{display:none}.theme-toggle-control{gap:4px}.theme-toggle-btn{width:33px;height:33px}.theme-toggle-label{font-size:10px}.logout-button{width:34px;min-width:34px;height:34px;padding:0}
   .workspace{display:block;min-height:calc(100vh - 64px)}.mobile-sidebar-toggle{display:flex;align-items:center;gap:9px;width:calc(100% - 30px);height:44px;margin:14px 15px 0;padding:0 12px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}.mobile-sidebar-current{color:#92949a}
   .sidebar{position:fixed;z-index:81;top:0;bottom:0;left:0;width:min(86vw,320px);height:100dvh;min-height:0;padding:22px 16px;background:var(--surface);box-shadow:14px 0 42px rgba(0,0,0,.22);transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility .22s;overflow-y:auto}
   .sidebar.is-mobile-open{transform:translateX(0);visibility:visible}.mobile-sidebar-close{display:grid}.mobile-sidebar-backdrop{display:block;position:fixed;z-index:80;inset:0;border:0;background:rgba(10,10,12,.56)}
